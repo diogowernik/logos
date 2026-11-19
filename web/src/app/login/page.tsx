@@ -5,9 +5,10 @@ import Card from "@mui/material/Card";
 import CardHeader from "@mui/material/CardHeader";
 import CardContent from "@mui/material/CardContent";
 import { LoginForm } from "@/components/LoginForm";
+import { loginDestination } from "@/features/read/paths";
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
-  const destination = (await searchParams).next === "/pwa" ? "/pwa" : "/";
+  const destination = loginDestination((await searchParams).next);
   if (await fetchCurrentUser()) redirect(destination);
   return (
     <Box

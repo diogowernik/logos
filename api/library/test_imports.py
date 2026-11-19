@@ -77,13 +77,19 @@ def mutate(content, callback, remove=()):
 class ImportEngineTests(SimpleTestCase):
     def test_clean_keeps_pages_intentionally_absent_from_source_toc(self):
         from bs4 import BeautifulSoup
+
         original, _ = fixture()
         clean, _ = clean_package(original)
         package = read_package(clean)
         nav = next(r for r in package.resources.values() if "nav" in r.properties)
-        titles = [a.get_text(" ", strip=True) for a in BeautifulSoup(nav.content, "html.parser").select("nav a")]
+        titles = [
+            a.get_text(" ", strip=True)
+            for a in BeautifulSoup(nav.content, "html.parser").select("nav a")
+        ]
         self.assertEqual(titles, ["Primeiro", "Segundo"])
-        self.assertIn("Créditos", [s["title"] for s in report(package)["sections"] if s["selected"]])
+        self.assertIn(
+            "Créditos", [s["title"] for s in report(package)["sections"] if s["selected"]]
+        )
 
     def test_navigation_outside_spine_has_distinct_label(self):
         original, _ = fixture()
@@ -97,7 +103,9 @@ class ImportEngineTests(SimpleTestCase):
         original, _ = fixture()
         package = read_package(original)
         inspection = report(package)
-        selected = [s["href"] for s in inspection["sections"] if s["selected"] or s["kind"] == "navigation"]
+        selected = [
+            s["href"] for s in inspection["sections"] if s["selected"] or s["kind"] == "navigation"
+        ]
         clean, _ = clean_package(original, selected)
         package = read_package(clean)
         navigation = [r for r in package.resources.values() if "nav" in r.properties]
@@ -107,22 +115,31 @@ class ImportEngineTests(SimpleTestCase):
 
     def test_navigation_reading_has_no_html_anchors_or_added_numbering(self):
         from .epub_import.conversion import section_reading
+
         original, _ = fixture()
         package = read_package(original)
         nav = next(r for r in package.resources.values() if "nav" in r.properties)
         reading = section_reading(package, nav.path, "/resource?href=")
-        self.assertNotIn('<a id=', reading["markdown"])
+        self.assertNotIn("<a id=", reading["markdown"])
         self.assertNotRegex(reading["markdown"], r"(?m)^\d+\. ")
         self.assertIn("Primeiro", reading["markdown"])
 
     def test_clean_preserves_nested_toc_and_prunes_removed_destinations(self):
         original, _ = fixture()
+
         def nested(path, content):
             if path.endswith("nav.xhtml"):
-                return b'''<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><body><nav epub:type="toc"><ol><li><a href="Text/99.xhtml">Parte</a><ol><li><a href="Text/99.xhtml#a">Inicio</a></li><li><a href="Text/01.xhtml#b">Fim</a></li></ol></li></ol></nav></body></html>'''
+                return (
+                    b'<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf'
+                    b'.org/2007/ops"><body><nav epub:type="toc"><ol><li><a href="Text/99.xht'
+                    b'ml">Parte</a><ol><li><a href="Text/99.xhtml#a">Inicio</a></li><li><a h'
+                    b'ref="Text/01.xhtml#b">Fim</a></li></ol></li></ol></nav></body></html>'
+                )
             return content
+
         source = mutate(original, nested)
         from bs4 import BeautifulSoup
+
         for selected in (None, ["EPUB/Text/99.xhtml"]):
             clean, _ = clean_package(source, selected)
             package = read_package(clean)
@@ -258,7 +275,9 @@ class ImportApiTests(TestCase):
     def test_section_reading_is_private_and_does_not_extract(self):
         uploaded = self.upload()
         endpoint = f"/api/library/epub-imports/{uploaded.data['id']}/section/"
-        href = next(s["href"] for s in uploaded.data["inspection"]["sections"] if s["title"] == "Primeiro")
+        href = next(
+            s["href"] for s in uploaded.data["inspection"]["sections"] if s["title"] == "Primeiro"
+        )
         response = self.client.get(endpoint, {"href": href})
         self.assertEqual(response.status_code, 200)
         self.assertIn("Texto", response.data["markdown"])

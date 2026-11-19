@@ -6,8 +6,9 @@ import TextField from "@mui/material/TextField";
 import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
 import { apiRequest } from "@/api/client";
+import { loginDestination } from "@/features/read/paths";
 
-export function LoginForm({ destination = "/" }: { destination?: "/" | "/pwa" }) {
+export function LoginForm({ destination = "/" }: { destination?: string }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -24,7 +25,7 @@ export function LoginForm({ destination = "/" }: { destination?: "/" | "/pwa" })
           password: form.get("password"),
         }),
       });
-      router.replace(destination);
+      router.replace(loginDestination(destination));
       router.refresh();
     } catch (reason) {
       setError(

@@ -4,6 +4,7 @@ import json
 import os
 import shutil
 import socket
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -85,10 +86,25 @@ def run() -> None:
         manage = [sys.executable, str(ROOT / "api/manage.py")]
         subprocess.run(manage + ["migrate", "--noinput"], env=environment, check=True,
                        stdout=subprocess.DEVNULL)
-        subprocess.run(manage + ["shell", "-c", (
+        fixture_result = subprocess.run(manage + ["shell", "-c", (
+            "import json; "
             "from django.contrib.auth import get_user_model; "
-            "get_user_model().objects.create_user(username='auth-test',password='temporary-test-password')"
-        )], env=environment, check=True, stdout=subprocess.DEVNULL)
+            "from library.services import create_project; "
+            "from library.models import Text; "
+            "user=get_user_model().objects.create_user(username='auth-test',"
+            "password='temporary-test-password'); "
+            "book=create_project(user,'Livro de leitura'); "
+            "text=Text.objects.create(group=book.default_group,title='Primeiro texto',"
+            "markdown='Conteudo privado para leitura.'); "
+            "second=create_project(user,'Livro secundario'); "
+            "foreign=Text.objects.create(group=second.default_group,title='Outro texto',"
+            "markdown='Conteudo de outro livro.'); "
+            "other=get_user_model().objects.create_user(username='read-other'); "
+            "private=create_project(other,'Livro privado alheio'); "
+            "print(json.dumps({'slug':book.slug,'text':text.pk,'foreign':foreign.pk,"
+            "'private_slug':private.slug}))"
+        )], env=environment, check=True, capture_output=True, text=True)
+        fixture = json.loads(fixture_result.stdout.strip().splitlines()[-1])
         with (Path(temporary) / "servers.log").open("w+") as log:
             try:
                 api = subprocess.Popen(manage + ["runserver", f"127.0.0.1:{api_port}", "--noreload"],
@@ -106,8 +122,22 @@ def run() -> None:
                 assert b"Ainda n" not in body, "Private page leaked"
                 status, headers, _ = call(web_base + "/pwa")
                 assert status == 307 and headers["Location"] == "/login?next=/pwa"
+                status, headers, body = call(web_base + "/read")
+                # A loading boundary may send the redirect in streamed HTML.
+                assert (status == 307 and headers["Location"] == "/login?next=/read") or (
+                    status == 200 and b'url=/login?next=/read"' in body
+                ), (status, headers.get("Location"), body[:500])
+                assert b"Conteudo privado para leitura." not in body
+                anonymous_read = f"/read/books/{fixture['slug']}/texts/{fixture['text']}"
+                status, headers, body = call(web_base + anonymous_read)
+                assert (status == 307 and headers["Location"] == "/login?next=" + anonymous_read) or (
+                    status == 200 and ('url=/login?next=' + anonymous_read + '"').encode() in body
+                ), (status, headers.get("Location"), body[:500])
+                assert b"Conteudo privado para leitura." not in body
+                assert call(api_base + "/api/device-security/password-unlock/", method="POST",
+                            data={"password": "invalid"})[0] == 404
                 assert call(web_base + "/api/auth/device-lock/password-unlock", method="POST",
-                            data={"password": "invalid"}, origin=web_base)[0] == 401
+                            data={"password": "invalid"}, origin=web_base)[0] == 404
                 credentials = {"username": "auth-test", "password": "temporary-test-password"}
                 assert call(web_base + "/api/auth/login", method="POST", data=credentials,
                             origin="https://foreign.example")[0] == 403
@@ -128,18 +158,29 @@ def run() -> None:
                 assert call(web_base + "/pwa", cookie=cookie)[0] == 200
                 status, headers, _ = call(web_base + "/login?next=/pwa", cookie=cookie)
                 assert status == 307 and headers["Location"] == "/pwa"
-                unlock_url = web_base + "/api/auth/device-lock/password-unlock"
-                assert call(unlock_url, method="POST", data={"password": "invalid"},
-                            cookie=cookie, origin="https://foreign.example")[0] == 403
-                assert call(unlock_url, method="POST", data={"password": "invalid"},
-                            cookie=cookie, origin=web_base)[0] == 400
-                status, headers, body = call(unlock_url, method="POST",
-                                            data={"password": credentials["password"]},
-                                            cookie=cookie, origin=web_base)
-                assert status == 200 and json.loads(body) == {"unlocked": True}
-                assert "no-store" in headers["Cache-Control"]
-                assert not headers.get("Set-Cookie"), "Password unlock enabled device preference"
-
+                assert call(web_base + "/read", cookie=cookie)[0] == 200
+                status, _, body = call(web_base + f"/read/books/{fixture['slug']}", cookie=cookie)
+                assert status == 200 and b"Primeiro texto" in body
+                read_url = f"/read/books/{fixture['slug']}/texts/{fixture['text']}"
+                with sqlite3.connect(Path(temporary) / "auth.sqlite3") as db:
+                    before_read = db.execute(
+                        "SELECT markdown,last_used_at FROM library_text WHERE id=?",
+                        (fixture["text"],),
+                    ).fetchone()
+                status, _, body = call(web_base + read_url, cookie=cookie)
+                assert status == 200 and b"Conteudo privado para leitura." in body
+                with sqlite3.connect(Path(temporary) / "auth.sqlite3") as db:
+                    assert db.execute(
+                        "SELECT markdown,last_used_at FROM library_text WHERE id=?",
+                        (fixture["text"],),
+                    ).fetchone() == before_read, "Read modified the stored text"
+                for path in [f"/read/books/{fixture['slug']}/texts/{fixture['foreign']}",
+                             f"/read/books/{fixture['private_slug']}"]:
+                    status, _, body = call(web_base + path, cookie=cookie)
+                    assert status == 404 or b"NEXT_HTTP_ERROR_FALLBACK;404" in body
+                    assert b"Conteudo de outro livro." not in body
+                status, headers, _ = call(web_base + "/login?next=" + read_url, cookie=cookie)
+                assert status == 307 and headers["Location"] == read_url
                 status, headers, body = call(web_base + "/api/auth/session",
                                             cookie="logos_auth=invalid")
                 assert status == 200 and not json.loads(body)["authenticated"]

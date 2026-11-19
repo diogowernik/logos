@@ -6,7 +6,7 @@ export const appConfig = {
   ],
   identity: {
     primary: { main: "#2854a1", dark: "#1c3b71", light: "#5376b4" },
-    header: "#1976d2",
+    header: "#2854a1",
     headerText: "#ffffff",
     cardTitle: "#2854a1",
   } satisfies AppIdentity,

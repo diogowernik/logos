@@ -45,9 +45,11 @@ conteúdo. Essas regras não autorizam redefinir a aparência dos controles ao r
 | Identidade e cores do app | `config/app.ts` |
 | Tipografia, paleta e métricas gerais | `theme/index.ts` |
 | Defaults de controles, cards e diálogos | `theme/components.ts` |
+| Cabeçalho comum a Work e Read | `components/AppNavigationHeader.tsx`, `theme/header.ts` |
 | Shell, editor e leitura | `theme/workspace.ts` |
 | Geometria dos recursos do livro | `theme/project.ts` |
 | Capas e busca da biblioteca | `theme/library.ts` |
+| Geometria e conteúdo de Read | `theme/read.ts` |
 | Upload e revisão de fontes | `theme/source-folder.ts`, `theme/epub-import.ts` |
 | Providers e SSR | `components/AppProviders.tsx`, `app/layout.tsx` |
 
@@ -76,14 +78,37 @@ selecionado ocupa a leitura lateral; clicar para ler não implica entrar na edi�
 Para mudanças no shell, preserve rascunho, foco e navegação cancelada. A validação
 visual é feita pelo usuário com prints.
 
-O desbloqueio opcional usa diálogo fullscreen com os controles MUI padrão.
-`theme/device-lock.ts` oculta a interface e seus portais durante o bloqueio;
-mantém componentes montados para preservar rascunhos. Só a superfície de
-desbloqueio fica visível e interativa. O contrato está em
-[instalação como PWA](technical.md#instalação-como-pwa).
-
 O leitor de EPUB é compartilhado em `features/library/EpubReader.tsx`, com
 geometria em `theme/epub-reader.ts`. Carrega EPUB.js somente ao abrir o modal,
 busca o arquivo pelo proxy privado e preserva a formatação do livro. Scripts
 do EPUB ficam desabilitados; fechar cancela a busca e libera o leitor. O nome
 do arquivo continua sendo download; o ícone de livro abre a leitura.
+
+Read usa `features/read` e o layout próprio de `app/(read)/read`, sem depender
+do controlador de Work. Por escolha explícita do usuário, sua composição segue
+a experiência leve do legado: superfície branca contínua, listas por título,
+favoritos e ações discretas. Esse escopo pertence ao Read; não altera o Work.
+Livros e textos usam linhas com borda discreta, títulos nas variantes existentes
+e ícones MUI padrão. A capa não ocupa a entrada da biblioteca nem do livro.
+
+Work e Read usam o mesmo `AppNavigationHeader`: azul escuro da identidade,
+logo com a mesma dimensão, Biblioteca à esquerda e switch, ações contextuais e
+menu à direita. Instalação e saída ficam no popover nos dois modos. A apresentação
+segue a largura da tela: abaixo de `sm`, navegação e ações mostram ícones com
+nomes acessíveis; a partir de `sm`, ícones e texto. O filtro do Read e os controles
+dos painéis do Work, assim como o link Biblioteca, usam `HeaderActionButton`.
+A mesma estrutura HTML se adapta por CSS em `theme/header.ts`, sem alternar
+componentes por media query; os painéis preservam seu comportamento. O Work mantém a precedência do cabeçalho sobre seus drawers.
+O sumário abre em Drawer em desktop e mobile. A leitura usa Geist e os tamanhos
+contidos dos títulos atuais; o corpo começa em 1,25 rem, com entrelinha 1,8.
+Diminuir, restaurar e aumentar atuam somente no corpo Markdown. A largura de
+leitura e os espaçamentos pertencem à composição em `theme/read.ts`; controles
+continuam herdando os defaults do tema, com a variante textual do MUI para ações
+secundárias. A validação visual continua sendo feita pelo usuário com prints.
+
+O switch compartilhado Work / Read em `components/WorkReadSwitch.tsx` segue a
+referência explícita do usuário: trilho claro arredondado e indicador branco deslizante,
+com sombra discreta e peso normal nos rótulos. O controle é um único switch
+acessível, acionável por clique, Enter ou Espaço. Seu padrão fica em `theme/mode-switch.ts`, restrito ao seletor
+nos dois cabeçalhos. No Read fica à esquerda do filtro; a logo existente substitui
+o nome textual. Os links preservam a proteção de rascunhos do Work.

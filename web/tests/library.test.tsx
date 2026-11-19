@@ -56,6 +56,8 @@ function defaults(path: string) {
   );
 }
 beforeEach(() => {
+  localStorage.removeItem("logos.shell.panels");
+  localStorage.removeItem("logos.book.1.layout");
   mocks.request.mockReset();
   mocks.router.push.mockReset();
   mocks.router.replace.mockReset();
@@ -71,7 +73,7 @@ it("creates a project with only its title and opens its overview", async () => {
   await screen.findByText("Seu próximo texto começa aqui");
   expect(screen.getByRole("button", { name: "Mostrar painel de trabalho" })).toHaveAttribute("aria-expanded", "false");
   const user = userEvent.setup();
-  await user.click(screen.getByRole("button", { name: "Criar projeto" }));
+  await user.click(screen.getByText("Criar projeto", { selector: "button" }));
   await user.type(screen.getByLabelText("Título"), "Meu projeto");
   mocks.request.mockImplementation((path, method) =>
     method === "POST" ? Promise.resolve(project) : Promise.resolve([]),
@@ -372,9 +374,8 @@ it("opens the right panel empty in the library and removes the editor preview on
   expect(
     screen.queryByRole("article", { name: "Texto renderizado" }),
   ).not.toBeInTheDocument();
-  expect(
-    screen.getByRole("complementary", { name: "Painel de trabalho" }),
-  ).toBeVisible();
+  await userEvent.setup().click(screen.getByRole("button", { name: "Mostrar painel de trabalho" }));
+  expect(screen.getByRole("complementary", { name: "Painel de trabalho" })).toBeVisible();
   expect(
     screen.getByRole("button", { name: "Ocultar painel de trabalho" }),
   ).toHaveAttribute("aria-expanded", "true");

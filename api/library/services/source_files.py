@@ -103,6 +103,7 @@ def digest(content):
 
 def delete_markdown(project, name, expected_sha256):
     from django.db import transaction
+
     from ..models import Project
 
     filename(name, "markdown")

@@ -50,8 +50,16 @@ retry não duplica textos nem sobrescreve revisões humanas.
 
 EPUB local sem cadastro exige vínculo explícito. Falhas de processamento oferecem
 explicação e diagnóstico copiável. O livro abre no centro; leitura contextual e
-edição são ações distintas. Trabalho e Leitura compartilham os mesmos dados;
-por enquanto, o desenvolvimento prioriza Trabalho.
+edição são ações distintas dentro de Trabalho (Work).
+
+Leitura (Read), em `/read`, é uma experiência própria para desktop e mobile,
+compartilhando livros, grupos e textos com Work. Abre inicialmente o grupo padrão
+do livro; escolher outra versão não altera esse padrão. Oferece sumário, cópia
+em Markdown e navegação entre textos, com acesso explícito ao Work para editar.
+A biblioteca prioriza títulos e favoritos, com cópia por texto na lista do livro.
+Favoritos, posição de leitura e tamanho do texto ficam por conta neste dispositivo;
+ler e copiar não alteram os textos no banco. O leitor EPUB em página inteira
+e a leitura offline continuam pendentes.
 
 Contratos estão em [technical.md](technical.md), padrões visuais em
 [frontend-guide.md](frontend-guide.md) e ideias ainda pendentes em [roadmap.md](roadmap.md).

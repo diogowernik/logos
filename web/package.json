@@ -6,9 +6,9 @@
     "node": ">=22 <25"
   },
   "scripts": {
-    "dev": "PORT=${PORT:-3026} next dev",
+    "dev": "PORT=${PORT:-3072} next dev",
     "build": "next build",
-    "start": "PORT=${PORT:-3026} next start",
+    "start": "PORT=${PORT:-3072} next start",
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint",
     "test": "vitest run"
@@ -19,7 +19,6 @@
     "@emotion/styled": "^11.14.1",
     "@mui/material": "^9.4.0",
     "@mui/material-nextjs": "^9.4.0",
-    "@simplewebauthn/browser": "^14.0.0",
     "epubjs": "^0.3.93",
     "next": "16.3.8",
     "react": "19.2.8",

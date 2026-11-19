@@ -18,7 +18,7 @@ quando ausentes. Não cria credenciais. Não execute esse setup sobre produção
 Em terminais separados:
 
 ```bash
-./.venv/bin/python api/manage.py runserver 127.0.0.1:8026
+./.venv/bin/python api/manage.py runserver
 ```
 
 ```bash
@@ -26,7 +26,9 @@ cd web
 npm run dev
 ```
 
-Abra `http://localhost:3026`. Ao mudar portas, ajuste `DJANGO_API_URL` e origens.
+Abra `http://localhost:3072`. `runserver` usa a porta 8072 por padrão, como no
+Holding; `PORT` ou uma porta explícita no comando substituem esse padrão.
+Ao mudar portas, ajuste `DJANGO_API_URL` e origens.
 Ambientes: `api/.env` e `web/.env.local`; o usuário Django autentica no frontend.
 
 ## Validação conforme a mudança

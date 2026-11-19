@@ -132,6 +132,7 @@ function defaults(path: string, method?: string, body?: { cover?: string }) {
 }
 
 beforeEach(() => {
+  localStorage.removeItem("logos.shell.panels");
   localStorage.removeItem("logos.book.1.layout");
   vi.clearAllMocks();
   mocks.request.mockReset();
@@ -157,13 +158,13 @@ it("opens the protected project route in the center with its operations and an e
   const panel = main;
   await within(main).findByRole("heading", { name: "Livro A" });
   expect(screen.getByRole("button", { name: "Mostrar painel de trabalho" })).toHaveAttribute("aria-expanded", "false");
-  await userEvent.setup().click(screen.getByRole("button", {name: "Capa e informações"}));
+  await userEvent.setup().click(screen.getByRole("button", {name: "Livro A"}));
   expect(within(panel).getByRole("button", { name: "Trocar capa" })).toBeEnabled();
   expect(
     within(main).queryByRole("button", { name: "Buscar na biblioteca" }),
   ).not.toBeInTheDocument();
   expect(
-    within(main).getByRole("link", { name: "Biblioteca" }),
+    within(screen.getByRole("banner")).getByRole("link", { name: "Biblioteca" }),
   ).toHaveAttribute("href", "/");
   expect(within(main).getByRole("link", { name: "Coleção A" })).toHaveAttribute(
     "href",
@@ -247,9 +248,7 @@ it("keeps the central book workspace while panels collapse and opens the existin
   expect(screen.getByLabelText("Conteúdo Markdown")).toBe(input);
   expect(input).toHaveValue(`${chapters[0].markdown} ainda não salvo`);
   const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
-  const link = within(screen.getByRole("main")).getByRole("link", {
-    name: "Livro A",
-  });
+  const link = screen.getByRole("switch", { name: "Modo de leitura" });
   const click = new MouseEvent("click", { bubbles: true, cancelable: true });
   act(() => {
     link.dispatchEvent(click);
@@ -258,6 +257,7 @@ it("keeps the central book workspace while panels collapse and opens the existin
     "Há alterações não salvas. Descartar essas alterações?",
   );
   expect(click.defaultPrevented).toBe(true);
+  expect(link).toHaveAttribute("aria-checked", "false");
   expect(input).toHaveValue(`${chapters[0].markdown} ainda não salvo`);
   confirm.mockRestore();
 });
@@ -343,7 +343,7 @@ it("opens a compact panel with independent areas and labels future tools without
   render(<LibraryShell><ProjectEditor key="1" projectId="1" /></LibraryShell>);
   await screen.findByRole("heading", {name: "Livro A"});
   expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
-  expect(screen.getByRole("button", {name: "Capa e informações"})).toHaveAttribute("aria-expanded", "false");
+  expect(screen.getByRole("button", {name: "Livro A"})).toHaveAttribute("aria-expanded", "false");
   expect(screen.getByRole("button", {name: "Textos"})).toHaveAttribute("aria-expanded", "true");
   expect(screen.getByRole("button", {name: "Markdown"})).toHaveAttribute("aria-expanded", "true");
   const user = userEvent.setup();

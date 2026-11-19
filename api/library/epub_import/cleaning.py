@@ -35,15 +35,20 @@ def clean_package(content, selected=None):
     book.set_title(package.title)
     book.set_language(package.language)
     style = epub.EpubItem(
-        uid="style", file_name="Styles/clean.css", media_type="text/css",
-        content=(STYLE + "\nnav ol { list-style: none; }\n").encode()
+        uid="style",
+        file_name="Styles/clean.css",
+        media_type="text/css",
+        content=(STYLE + "\nnav ol { list-style: none; }\n").encode(),
     )
     book.add_item(style)
     paths = {d.href: f"Text/section_{i:04d}.xhtml" for i, d in enumerate(kept, 1)}
     warnings = list(package.warnings)
     embedded, chapters = set(), []
     preserved_navigation = None
-    anchors = {d.href: {tag["id"] for tag in BeautifulSoup(d.html, "html.parser").find_all(id=True)} for d in kept}
+    anchors = {
+        d.href: {tag["id"] for tag in BeautifulSoup(d.html, "html.parser").find_all(id=True)}
+        for d in kept
+    }
 
     def image(path):
         resource = package.resources.get(path)
@@ -106,10 +111,17 @@ def clean_package(content, selected=None):
             if tag.parent is None:
                 continue
             parsed = urlsplit(tag["href"])
-            path = doc.href if not parsed.path and not parsed.scheme and not parsed.netloc else resolve_path(doc.href, tag["href"])
+            path = (
+                doc.href
+                if not parsed.path and not parsed.scheme and not parsed.netloc
+                else resolve_path(doc.href, tag["href"])
+            )
             if path is None:
                 continue
-            if doc.kind == "navigation" and (path not in paths or (parsed.fragment and parsed.fragment not in anchors.get(path, set()))):
+            if doc.kind == "navigation" and (
+                path not in paths
+                or (parsed.fragment and parsed.fragment not in anchors.get(path, set()))
+            ):
                 item = tag.find_parent("li")
                 if item is not None and item.find("ol") is None:
                     item.decompose()

@@ -20,7 +20,7 @@ jobs:
       - run: UV_PROJECT_ENVIRONMENT="$GITHUB_WORKSPACE/.venv" uv sync --project api --frozen
       - run: .venv/bin/ruff check api
       - run: .venv/bin/python api/manage.py makemigrations --check --dry-run
-      - run: .venv/bin/python api/manage.py test
+      - run: .venv/bin/python api/manage.py test library config
 
   frontend:
     runs-on: ubuntu-latest

@@ -15,7 +15,7 @@ beforeEach(() => {
 });
 
 it("remembers known routes only, excluding parameters, drafts and external URLs", () => {
-  for (const path of ["/", "/projects/o-livro", "/projects/o-livro/read", "/collections/ficcao", "/texts/42"]) {
+  for (const path of ["/", "/projects/o-livro", "/projects/o-livro/read", "/collections/ficcao", "/texts/42", "/read", "/read/books/o-livro/texts/42"]) {
     expect(resumablePage(path)).toBe(path);
   }
   for (const path of [null, "/texts/new", "/projects/o-livro/new", "/login", "/pwa", "/api/auth/login",
@@ -24,6 +24,8 @@ it("remembers known routes only, excluding parameters, drafts and external URLs"
   }
   expect(lastPageKey(1)).not.toBe(lastPageKey(2));
   expect(resumeEndpoint("/projects/book/read")).toBe("/api/library/projects/book/");
+  expect(resumeEndpoint("/read/books/o-livro/texts/42")).toBe("/api/library/texts/42/");
+  expect(resumeEndpoint("/read/books/o-livro")).toBe("/api/library/projects/o-livro/");
 });
 
 it("checks access to the saved resource before resuming it", async () => {
@@ -38,6 +40,13 @@ it("uses the library when the resource was deleted or is inaccessible", async ()
   fetchMock.mockResolvedValue(new Response(null, { status: 404 }));
   render(<PwaLaunch userId={7} />);
   await waitFor(() => expect(replace).toHaveBeenCalledWith("/"));
+});
+
+it("stays in Read when a saved reading resource was removed", async () => {
+  localStorage.setItem(lastPageKey(7), "/read/books/o-livro/texts/42");
+  fetchMock.mockResolvedValue(new Response(null, { status: 404 }));
+  render(<PwaLaunch userId={7} />);
+  await waitFor(() => expect(replace).toHaveBeenCalledWith("/read"));
 });
 
 it("does not resume another account's page", async () => {

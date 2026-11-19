@@ -23,7 +23,7 @@ export function PwaLaunch({ userId }: { userId: number }) {
         if (endpoint) {
           const response = await fetch(endpoint, { cache: "no-store", signal: controller.signal });
           if (response.status === 401) { router.replace("/login?next=/pwa"); return; }
-          if (response.status === 404 || response.status === 403) destination = "/";
+          if (response.status === 404 || response.status === 403) destination = destination.startsWith("/read") ? "/read" : "/";
           else if (!response.ok) throw new Error("API unavailable");
         }
         if (!controller.signal.aborted) router.replace(destination);

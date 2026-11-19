@@ -22,7 +22,9 @@ class SourceTests(TestCase):
         preview = self.preview([source.name])
         self.assertEqual(self.apply(preview).status_code, 201)
         entry = self.get("markdown-files").data[0]
-        response = self.client.delete(self.base + "markdown-file/", QUERY_STRING=f"name=01.md&sha256={entry['sha256']}")
+        response = self.client.delete(
+            self.base + "markdown-file/", QUERY_STRING=f"name=01.md&sha256={entry['sha256']}"
+        )
         self.assertEqual(response.status_code, 204, response.data)
         self.assertFalse(source.exists())
         self.assertEqual(self.group.texts.get().markdown, "# Revisado\nConteúdo preservado")
@@ -35,15 +37,29 @@ class SourceTests(TestCase):
         entry = self.get("markdown-files").data[0]
         query = f"name=01.md&sha256={entry['sha256']}"
         self.client.force_authenticate(self.other)
-        self.assertEqual(self.client.delete(self.base + "markdown-file/", QUERY_STRING=query).status_code, 404)
+        self.assertEqual(
+            self.client.delete(self.base + "markdown-file/", QUERY_STRING=query).status_code, 404
+        )
         self.client.force_authenticate(self.owner)
         source.write_text("# Corrigido")
-        self.assertEqual(self.client.delete(self.base + "markdown-file/", QUERY_STRING=query).status_code, 409)
+        self.assertEqual(
+            self.client.delete(self.base + "markdown-file/", QUERY_STRING=query).status_code, 409
+        )
         self.assertTrue(source.exists())
-        self.assertEqual(self.client.delete(self.base + "markdown-file/", QUERY_STRING=f"name=../01.md&sha256={entry['sha256']}").status_code, 400)
+        self.assertEqual(
+            self.client.delete(
+                self.base + "markdown-file/", QUERY_STRING=f"name=../01.md&sha256={entry['sha256']}"
+            ).status_code,
+            400,
+        )
         link = self.md / "link.md"
         link.symlink_to(source)
-        self.assertEqual(self.client.delete(self.base + "markdown-file/", QUERY_STRING=f"name=link.md&sha256={entry['sha256']}").status_code, 400)
+        self.assertEqual(
+            self.client.delete(
+                self.base + "markdown-file/", QUERY_STRING=f"name=link.md&sha256={entry['sha256']}"
+            ).status_code,
+            400,
+        )
         self.assertTrue(link.is_symlink())
         self.assertEqual(source.read_text(), "# Corrigido")
 

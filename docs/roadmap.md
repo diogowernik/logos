@@ -27,11 +27,11 @@ Concluir ou abandonar um item exige removê-lo; não converter a lista em histó
 
 - `/kindle`: experiência leve para o navegador do Kindle físico, aproveitando
   a proposta do legado, com pouco JavaScript. Não exigir EPUB.js; validar no aparelho.
-- `/mobile`: biblioteca com capas e leitor EPUB em página inteira, reutilizando
-  o motor do modal. Incluir continuar leitura, tamanho da fonte e tema; usar o
-  EPUB do grupo principal como escolha inicial e oferecer outras versões discretamente.
-- PWA de leitura em `/mobile`: instalação e, numa rodada posterior, download
-  para leitura offline, com atualização dos arquivos e armazenamento privado definidos.
+- Leitor EPUB em página inteira no Read, reutilizando o motor do modal e
+  oferecendo as versões disponíveis do livro.
+- Preferências de tema para leitura, conforme o uso.
+- Download para leitura offline no Read, com atualização dos arquivos e
+  armazenamento privado definidos.
 
 As experiências compartilham livros e backend com Trabalho; não duplicar projetos
 nem grupos para atender cada dispositivo. A ordem dos MVPs segue o uso.

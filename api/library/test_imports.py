@@ -74,7 +74,79 @@ def mutate(content, callback, remove=()):
     return output.getvalue()
 
 
+def svg_fixture(markup):
+    original, _ = fixture()
+    return mutate(
+        original,
+        lambda path, data: re.sub(
+            rb"(<body[^>]*>).*?(</body>)",
+            lambda match: match[1] + markup.encode() + match[2],
+            data,
+            flags=re.S,
+        )
+        if path.endswith("Text/99.xhtml")
+        else data,
+    )
+
+
 class ImportEngineTests(SimpleTestCase):
+    def test_inline_svg_images_survive_original_and_clean_extraction(self):
+        for attribute in ("href", "xlink:href"):
+            with self.subTest(attribute=attribute):
+                source = svg_fixture(
+                    "<h1>Primeiro</h1><p>Antes</p>"
+                    '<svg xmlns:xlink="http://www.w3.org/1999/xlink" id="figure">'
+                    f'<image {attribute}="../Images/photo.png"/></svg><p>Depois</p>'
+                )
+                cleaned, _ = clean_package(source)
+                for content in (source, cleaned):
+                    result = proposal(content)
+                    markdown = "\n".join(section_markdown(s) for s in result["sections"])
+                    self.assertIn("Antes", markdown)
+                    self.assertIn("Depois", markdown)
+                    self.assertIn("photo.png", markdown)
+                    self.assertEqual(len(result["images"]), 1)
+                    self.assertNotIn("<svg", markdown)
+                    self.assertFalse(result["warnings"])
+
+    def test_vector_drawing_preserves_labels_without_blocking_other_texts(self):
+        source = svg_fixture(
+            "<h1>Primeiro</h1><p>Antes</p><svg><title>Gráfico</title>"
+            '<path d="M0 0 L10 10"/><text>Legenda <tspan>preservada</tspan></text>'
+            "</svg><p>Depois</p>"
+        )
+        result = proposal(source)
+        markdown = "\n".join(section_markdown(s) for s in result["sections"])
+        for text in ("Antes", "Legenda preservada", "Depois", "Segundo"):
+            self.assertIn(text, markdown)
+        self.assertEqual(
+            result["warnings"],
+            [{"code": "inline_svg_simplified", "href": "EPUB/Text/99.xhtml"}],
+        )
+        self.assertNotIn("<path", markdown)
+
+    def test_vector_only_illustration_has_description_or_explicit_marker(self):
+        for description, expected in (
+            ("<desc>Mapa das regiões</desc>", "Mapa das regiões"),
+            ("", "Ilustração vetorial não convertida"),
+        ):
+            with self.subTest(description=description):
+                result = proposal(
+                    svg_fixture(f'<h1>Primeiro</h1><svg>{description}<circle r="5"/></svg>')
+                )
+                self.assertIn(expected, section_markdown(result["sections"][1]))
+                self.assertEqual(result["warnings"][0]["code"], "inline_svg_simplified")
+
+    def test_svg_cover_image_is_not_suggested_as_a_text_section(self):
+        source = svg_fixture('<svg><image href="../Images/cover.png"/></svg>')
+        section = next(
+            item
+            for item in report(read_package(source))["sections"]
+            if item["href"].endswith("Text/99.xhtml")
+        )
+        self.assertEqual(section["kind"], "cover")
+        self.assertFalse(section["selected"])
+
     def test_clean_keeps_pages_intentionally_absent_from_source_toc(self):
         from bs4 import BeautifulSoup
 
@@ -412,6 +484,38 @@ class ImportApiTests(TestCase):
         )
         self.client.force_authenticate(None)
         self.assertEqual(self.client.get(f"/api/library/epub-imports/{job.pk}/").status_code, 401)
+
+    def test_svg_preview_and_extraction_use_private_images_for_both_sources(self):
+        self.original = svg_fixture(
+            "<h1>Primeiro</h1><p>Texto preservado</p><svg>"
+            '<image href="../Images/photo.png"/><path d="M0 0 L10 10"/>'
+            "<text>Legenda preservada</text></svg>"
+        )
+        job = self.prepared()
+        for source in ("original", "cleaned"):
+            with self.subTest(source=source):
+                self.group = create_group(self.project, source)
+                preview = self.preview(job, source=source)
+                self.assertTrue(
+                    any(
+                        warning["code"] == "inline_svg_simplified"
+                        for warning in preview["warnings"]
+                    )
+                )
+                section = next(s for s in preview["sections"] if s["title"] == "Primeiro")
+                image_url = re.search(r"!\[\]\(<([^>]+)>\)", section["markdown"]).group(1)
+                response = self.client.get(image_url, follow=True)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.content, self.image)
+                response.close()
+                result = self.extract(job, preview)
+                self.assertEqual(result.status_code, 201, result.data)
+                text = self.group.texts.get(title="Primeiro")
+                self.assertIn("Texto preservado", text.markdown)
+                self.assertIn("Legenda preservada", text.markdown)
+                self.assertIn("/api/library/assets/", text.markdown)
+                self.assertNotIn("epub-resource:", text.markdown)
+                self.assertNotIn("<svg", text.markdown)
 
     def test_preview_and_confirmed_extraction_preserve_images_links_and_current_project(self):
         job = self.prepared()

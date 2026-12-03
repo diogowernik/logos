@@ -1,15 +1,15 @@
-import { render } from "./render";
+import { ProjectExport } from "@/components/files/ProjectExport";
+import type { EpubArtifact } from "@/types/library";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
+import { render } from "./render";
 
 const request = vi.hoisted(() => vi.fn());
-vi.mock("@/features/library/api", () => ({
+vi.mock("@/api/library", () => ({
   libraryRequest: request,
   errorMessage: (error: Error) => error.message,
 }));
-import { ProjectExport } from "@/features/library/ProjectExport";
-import type { EpubArtifact } from "@/features/library/types";
 
 const artifact: EpubArtifact = {
   filename: "livro_v1.epub",
@@ -17,7 +17,9 @@ const artifact: EpubArtifact = {
   url: "/api/library/groups/1/epub/file",
   created_at: "2026-10-06T12:00:00Z",
   sha256: "digest",
-  source_sha256: "snapshot", is_current: true, compiler_version: "logos-epub-1",
+  source_sha256: "snapshot",
+  is_current: true,
+  compiler_version: "logos-epub-1",
 };
 beforeEach(() => {
   request.mockReset();

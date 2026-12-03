@@ -1,6 +1,14 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, useRef, useSyncExternalStore, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 
 type InstallPrompt = Event & {
   prompt: () => Promise<void>;
@@ -22,11 +30,16 @@ export function usePwaInstall() {
 }
 
 function environmentSnapshot() {
-  if (window.matchMedia("(display-mode: standalone)").matches
-    || (navigator as Navigator & { standalone?: boolean }).standalone) return "installed";
+  if (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone
+  )
+    return "installed";
   if (!window.isSecureContext) return "browser";
-  return /iPad|iPhone|iPod/.test(navigator.userAgent)
-    || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ? "manual" : "browser";
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+    ? "manual"
+    : "browser";
 }
 
 function subscribeEnvironment(callback: () => void) {
@@ -38,7 +51,11 @@ function subscribeEnvironment(callback: () => void) {
 export function PwaProvider({ children }: { children: ReactNode }) {
   const [prompt, setPrompt] = useState<InstallPrompt | null>(null);
   const [didInstall, setDidInstall] = useState(false);
-  const environment = useSyncExternalStore(subscribeEnvironment, environmentSnapshot, () => "browser");
+  const environment = useSyncExternalStore(
+    subscribeEnvironment,
+    environmentSnapshot,
+    () => "browser",
+  );
   const standalone = didInstall || environment === "installed";
   const busy = useRef(false);
   const [installing, setInstalling] = useState(false);
@@ -54,9 +71,16 @@ export function PwaProvider({ children }: { children: ReactNode }) {
     };
     window.addEventListener("beforeinstallprompt", beforeInstall);
     window.addEventListener("appinstalled", installed);
-    if (process.env.NODE_ENV === "production" && window.isSecureContext && "serviceWorker" in navigator) {
-      void navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" })
-        .catch(() => { /* Installation remains optional when workers are unavailable. */ });
+    if (
+      process.env.NODE_ENV === "production" &&
+      window.isSecureContext &&
+      "serviceWorker" in navigator
+    ) {
+      void navigator.serviceWorker
+        .register("/sw.js", { scope: "/", updateViaCache: "none" })
+        .catch(() => {
+          /* Installation remains optional when workers are unavailable. */
+        });
     }
     return () => {
       window.removeEventListener("beforeinstallprompt", beforeInstall);
@@ -79,13 +103,15 @@ export function PwaProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <PwaContext.Provider value={{
-      canInstall: !standalone && Boolean(prompt),
-      manual: !standalone && environment === "manual" && !prompt,
-      installed: standalone,
-      installing,
-      install,
-    }}>
+    <PwaContext.Provider
+      value={{
+        canInstall: !standalone && Boolean(prompt),
+        manual: !standalone && environment === "manual" && !prompt,
+        installed: standalone,
+        installing,
+        install,
+      }}
+    >
       {children}
     </PwaContext.Provider>
   );

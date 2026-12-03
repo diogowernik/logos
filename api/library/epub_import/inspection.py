@@ -8,6 +8,7 @@ from bs4 import BeautifulSoup
 
 from . import EpubImportError
 from .archive import Package, reject_xml_entities, resolve_path
+from .svg import image_reference
 
 
 @dataclass
@@ -71,7 +72,11 @@ def documents(package: Package):
         title = title.get_text(" ", strip=True) if title else ""
         title = title or f"Seção {len(result) + 1}"
         kind = "content"
-        image_paths = {resolve_path(path, img.get("src", "")) for img in body.find_all("img")}
+        image_paths = {
+            resolve_path(path, reference)
+            for img in body.select("img, svg image")
+            if (reference := image_reference(img))
+        }
         if "nav" in resource.properties or body.find("nav", attrs={"epub:type": "toc"}):
             kind = "navigation"
             title = "Sumário do leitor" if path not in package.spine else "Sumário original"

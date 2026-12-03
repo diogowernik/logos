@@ -23,19 +23,75 @@ Motores `epub/` e `epub_import/` recebem dados simples, sem ORM ou gestão de st
 Manifestos/locks definem dependências. Logos é independente do App Creator;
 `.app-creator.json` registra proveniência, não atualização automática.
 
-## Read
+## Organização da web
 
-`features/read` usa os GETs privados existentes; não possui modelo de dados nem
-permissão separados. As páginas de `app/(read)/read` chamam `requireUser()` antes
-dos carregamentos e validam a associação entre livro, grupo e texto. A biblioteca
-exclui a inbox. Work permanece em `features/library` e nas rotas existentes.
+`app` resolve URL, sessão e dados iniciais; não abriga regras do editor. A árvore
+é por recurso, e Work/Read são apresentações do mesmo livro, grupo ou texto.
 
-Somente resumos dos demais textos chegam ao cliente durante uma leitura; o corpo
-é o do texto selecionado. Ler não atualiza `last_used_at`. O armazenamento local,
-separado por conta, guarda IDs dos livros favoritos, caminho, títulos, bloco/posição e tamanho preferido,
-sem copiar o conteúdo. A retomada mantém uma posição por livro e conta no
-dispositivo; ler outro livro não substitui essa posição. O login aceita retorno apenas a destinos internos
-permitidos, incluindo Read.
+| Pasta em `web/src` | Responsabilidade |
+| --- | --- |
+| `navigation` | Localização tipada, capacidades, construção/validação de URLs e retorno do PWA. `AppLink` aplica a proteção de saída aos links do app. |
+| `types` | Contratos de dados neutros, sem importar componentes ou transportes. |
+| `api` | Operações tipadas por domínio, transporte browser e tratamento de erros. Só essa camada conhece os endpoints do proxy. |
+| `server` | Sessão e carregamento autorizado pelo Django, restritos ao servidor. |
+| `context` | Sessão, coordenação de navegação, rascunhos em memória, biblioteca do Work e painéis. |
+| `hooks/books`, `hooks/texts`, `hooks/sources` | Consultas, ações, rascunho, ordenação e processamento de fontes nos respectivos contextos. |
+| `components/app`, `library`, `books`, `texts`, `files`, `sources` | Composição e apresentação, compartilhando controles sem unificar as telas dos modos. |
+| `theme`, `utils` | Padrão visual e funções locais independentes da composição. |
+
+O servidor entrega o conteúdo inicial autorizado. No browser, TanStack Query é
+responsável pelos dados remotos: chaves incluem conta e, no conteúdo de livro,
+grupo. Cache de consulta não guarda rascunhos nem preferências. Uma resposta de
+outro recurso não muda a seleção atual. Ações confirmadas atualizam o estado com
+seu resultado; falhar uma leitura posterior não desfaz a gravação nem autoriza
+repeti-la. Logout limpa o cache e o limite de sessão descarta os rascunhos.
+
+`AppHeader` é comum. `AppFrame` compõe o modo; `WorkHeader` acrescenta seus
+controles de painel. `WorkLayout` apresenta a geometria e `WorkLayoutContext`
+coordena abertura e preferências. Read não depende do controlador do editor.
+O ESLint impede hooks de dependerem de componentes e código cliente de importar
+carregamentos server-only.
+
+## Localização e edição
+
+Read é o padrão; `mode=work` seleciona Work. `navigation/location.ts` é a fonte
+da política usada por rotas, switch, login e PWA.
+
+| URL | Contexto |
+| --- | --- |
+| `/` | Biblioteca; em Read, somente livros, com filtro por coleção. |
+| `/books/[slug]` | Livro; `group=id` preserva o grupo escolhido. |
+| `/texts/[id]` | Texto salvo; servidor resolve seu livro e grupo. Textos soltos só abrem em Work. |
+| `/books/[slug]/texts/new?mode=work&group=id` | Rascunho no grupo indicado. |
+| `/texts/new?mode=work` | Rascunho solto. |
+| `/collections/[slug]?mode=work` | Coleção, exclusiva do Work. |
+
+As famílias `/read/...` e `/projects/...` foram removidas, sem aliases ou
+redirecionamentos. Parâmetros inválidos ou repetidos e recursos incompatíveis
+com o modo retornam 404. Cada página chama `requireUser()` antes dos dados;
+login conserva o destino completo permitido. Django continua validando dono e
+relações entre livro, grupo e texto.
+
+Trocar o modo conserva o recurso e o grupo. No rascunho de livro, salvar abre o
+texto criado; descartar abre o livro no mesmo grupo. Coleções e textos soltos
+não oferecem Read. O indicador do switch acompanha o modo apresentado, sem
+antecipar a navegação.
+
+Comandos e links do app passam pela confirmação comum: salvar, descartar ou
+cancelar alterações. Falha ao salvar mantém o rascunho no editor. Voltar/avançar
+nativos preservam o rascunho em memória para o retorno ao recurso; não fazem
+salvamento automático. Recarregar/fechar usa a confirmação nativa do navegador.
+O rascunho não é persistido no dispositivo nem enviado ao Read.
+
+## Leitura
+
+Read usa GETs privados existentes, sem modelo ou permissão separados. A biblioteca
+exclui a inbox. Somente resumos dos demais textos chegam ao cliente durante uma
+leitura; o corpo é o do texto selecionado. Ler não atualiza `last_used_at`.
+
+Preferências locais, separadas por conta, guardam favoritos, tamanho da fonte
+e posição por livro no dispositivo, sem copiar o conteúdo. A retomada dentro
+do livro só usa uma referência válida daquele livro.
 
 ## Instalação como PWA
 
@@ -46,10 +102,9 @@ demais. Usa o prompt nativo quando disponível e guia com ícone no iPhone/iPad.
 Em modo standalone, a ação fica oculta.
 
 A entrada `/pwa` retoma a última rota conhecida por conta neste dispositivo;
-o endereço legado `/?source=pwa` encaminha para essa entrada.
-Só guarda caminhos de biblioteca, coleção, livro, texto e Read,
-sem parâmetros, rascunhos ou criação. Antes de retomar um recurso, confere o
-acesso na API privada; sem permissão ou excluído usa a biblioteca do modo salvo.
+guarda somente destinos canônicos permitidos, incluindo modo e grupo, sem
+rascunhos ou criação. Referências antigas são ignoradas. Antes de retomar um recurso, confere o
+acesso na API privada; sem permissão ou excluído usa a biblioteca padrão.
 Falha de rede oferece nova tentativa sem descartar o destino. Sem sessão, o login retorna
 à entrada `/pwa`. Links comuns mantêm o comportamento normal.
 
@@ -148,7 +203,11 @@ de limpeza; fonte limpa exige cópia válida. Ler uma prévia não aplica textos
 Limites: upload 50 MB, ZIP descomprimido 256 MB, entrada 32 MB, até 5.000 entradas.
 Rejeitar caminhos inválidos, entidades XML e criptografia não suportada. Remover
 conteúdo ativo; não baixar imagens remotas. SVG externo é sanitizado na limpeza;
-SVG no corpo bloqueia extração com erro explícito. Tabelas mescladas geram aviso.
+SVG no corpo não bloqueia a extração: imagens incorporadas seguem o fluxo de
+imagens e rótulos textuais são preservados. Desenhos vetoriais não são renderizados;
+a simplificação gera aviso, usando descrição ou marcador quando não há texto/imagem.
+Capas com imagem dentro de SVG recebem a mesma classificação das capas com `img`.
+Tabelas mescladas geram aviso.
 Extração preserva JPEG/PNG/WebP e converte GIF para PNG.
 
 ## Aplicação de textos: contrato comum

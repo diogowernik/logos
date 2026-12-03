@@ -1,15 +1,15 @@
-import { render } from "./render";
+import { ProjectCover } from "@/components/files/ProjectCover";
+import type { Project } from "@/types/library";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
+import { render } from "./render";
 
 const request = vi.hoisted(() => vi.fn());
-vi.mock("@/features/library/api", () => ({
+vi.mock("@/api/library", () => ({
   libraryRequest: request,
   errorMessage: (error: Error) => error.message,
 }));
-import { ProjectCover } from "@/features/library/ProjectCover";
-import type { Project } from "@/features/library/types";
 
 const project: Project = {
   id: 1,

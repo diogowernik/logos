@@ -1,13 +1,13 @@
-import Box from "@mui/material/Box";
-import Card from "@mui/material/Card";
-import ButtonBase from "@mui/material/ButtonBase";
-import IconButton from "@mui/material/IconButton";
-import Typography from "@mui/material/Typography";
 import Alert from "@mui/material/Alert";
+import Box from "@mui/material/Box";
+import ButtonBase from "@mui/material/ButtonBase";
+import Card from "@mui/material/Card";
+import IconButton from "@mui/material/IconButton";
 import Paper from "@mui/material/Paper";
+import Typography from "@mui/material/Typography";
 
+import { ReadingButton } from "@/theme/workspace";
 import { styled } from "@mui/material/styles";
-import { ReadingButton } from "./workspace";
 
 export const ProjectSummary = styled(Box)(({ theme }) => ({
   flex: 1,
@@ -95,22 +95,36 @@ export const ProjectFileLink = styled(Box)({
   overflowWrap: "anywhere",
 }) as typeof Box;
 
-
 export const BookIdentity = styled(Box)(({ theme }) => ({
-  display: "flex", alignItems: "center", gap: theme.spacing(1.5), marginBottom: theme.spacing(1),
+  display: "flex",
+  alignItems: "center",
+  gap: theme.spacing(1.5),
+  marginBottom: theme.spacing(1),
 }));
-export const BookTitleActions = styled(Box)({ marginLeft: "auto", flexShrink: 0 });
+export const BookTitleActions = styled(Box)({
+  marginLeft: "auto",
+  flexShrink: 0,
+});
 export const BookGroupSelect = styled(Box)({ minWidth: 180, maxWidth: "100%" });
 export const GroupPrincipalMark = styled("span")(({ theme }) => ({
-  display: "inline-flex", alignItems: "center", color: theme.palette.success.main,
+  display: "inline-flex",
+  alignItems: "center",
+  color: theme.palette.success.main,
 }));
 export const TextsWithSettings = styled(Box, {
   shouldForwardProp: (prop) => prop !== "settingsOpen",
 })<{ settingsOpen: boolean }>(({ theme, settingsOpen }) => ({
-  display: "grid", alignItems: "start", gap: theme.spacing(2),
-  gridTemplateColumns: settingsOpen ? "minmax(0, 2fr) minmax(320px, 1fr)" : "minmax(0, 1fr)",
+  display: "grid",
+  alignItems: "start",
+  gap: theme.spacing(2),
+  gridTemplateColumns: settingsOpen
+    ? "minmax(0, 2fr) minmax(320px, 1fr)"
+    : "minmax(0, 1fr)",
   "& > *": { minWidth: 0 },
-  "@container (max-width: 700px)": { gridTemplateColumns: "minmax(0, 1fr)", "& > aside": { gridRow: 1 } },
+  "@container (max-width: 700px)": {
+    gridTemplateColumns: "minmax(0, 1fr)",
+    "& > aside": { gridRow: 1 },
+  },
 }));
 export const GroupSettingsPanel = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
@@ -122,17 +136,24 @@ export const GroupCreateRow = styled(Box)({
 });
 export const BookSectionRoot = styled(Card)({ minWidth: 0 }) as typeof Card;
 export const BookSectionToggle = styled(ButtonBase)(({ theme }) => ({
-  display: "flex", alignItems: "center", gap: theme.spacing(1), textAlign: "left",
+  display: "flex",
+  alignItems: "center",
+  gap: theme.spacing(1),
+  textAlign: "left",
   minWidth: 0,
-  "& .navigation-chevron": { transition: "transform .15s", "&.collapsed": { transform: "rotate(-90deg)" } },
+  "& .navigation-chevron": {
+    transition: "transform .15s",
+    "&.collapsed": { transform: "rotate(-90deg)" },
+  },
 }));
 export const BookExport = styled(Box)(({ theme }) => ({
-  marginTop: theme.spacing(3), paddingTop: theme.spacing(2),
+  marginTop: theme.spacing(3),
+  paddingTop: theme.spacing(2),
   borderTop: `1px solid ${theme.palette.divider}`,
 }));
 export const BookSourceDrop = styled(Box, {
   shouldForwardProp: (prop) => prop !== "dragging",
-})<{dragging: boolean}>(({ theme, dragging }) => ({
+})<{ dragging: boolean }>(({ theme, dragging }) => ({
   backgroundColor: dragging ? theme.palette.action.selected : "transparent",
   outline: dragging ? `2px dashed ${theme.palette.primary.main}` : "none",
   borderRadius: theme.shape.borderRadius,
@@ -140,4 +161,7 @@ export const BookSourceDrop = styled(Box, {
 export const BookSourceRow = styled(ProjectFileRow)({
   flexWrap: "nowrap",
 });
-export const BookCleanRow = styled(BookSourceRow)(({ theme }) => ({paddingLeft: theme.spacing(2), "& > :first-child": { flex: 1, minWidth: 0 }}));
+export const BookCleanRow = styled(BookSourceRow)(({ theme }) => ({
+  paddingLeft: theme.spacing(2),
+  "& > :first-child": { flex: 1, minWidth: 0 },
+}));

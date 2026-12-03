@@ -1,10 +1,8 @@
 # Estudo da arquitetura web para a refatoração do Books
 
-Referência para as próximas rodadas de planejamento. Este estudo distingue
-práticas observadas, diagnóstico e hipóteses; não aprova uma nova arquitetura
-nem autoriza implementação. Escopo: web de Holding, Clareia, KidsFinance
-(`finkids`) e sua relação com o Books. A análise foi estática, com amostras de
-código e documentação; não inclui auditoria integral ou validação em navegador.
+Referências de organização da web em Holding, Clareia e KidsFinance. Os padrões
+orientam decisões; detalhes desses aplicativos não são requisitos do Books.
+A arquitetura vigente está em [contratos](../technical.md#organização-da-web).
 
 ## 1. A filosofia encontrada
 
@@ -143,67 +141,7 @@ não descrevem integralmente o runtime atual — por exemplo, menções antigas 
 `age_range`, enquanto o código usa `experience_type`. O estudo considera o
 código e os contratos vigentes quando há divergência.
 
-## 5. Diagnóstico do Books
-
-Há uma base aproveitável: dados compartilhados no Django, tipos definidos,
-proxy privado, tema central, páginas protegidas e composição separada de Work e
-Read. As falhas observadas estão na distribuição de responsabilidades e no
-contrato entre os modos.
-
-### 5.1 Troca de modo sem contexto
-
-[WorkReadSwitch](/Users/diogo/Development/logos/web/src/components/WorkReadSwitch.tsx)
-fixa os destinos em `/` e `/read`. Já
-[ReadBook](/Users/diogo/Development/logos/web/src/features/read/ReadBook.tsx) e
-[ReadText](/Users/diogo/Development/logos/web/src/features/read/ReadText.tsx)
-montam links contextuais para Work. Existem, portanto, políticas diferentes
-para a mesma intenção de mudar de modo. O problema relatado pelo usuário é
-confirmado diretamente no código.
-
-O switch também mantém uma seleção visual local além do modo recebido. A
-refatoração deve definir a relação entre destino resolvido, navegação pendente,
-cancelamento e modo efetivo, evitando uma seleção que anuncie outra tela antes
-de a navegação se confirmar.
-
-### 5.2 Conhecimento comum localizado em uma experiência
-
-Tipos de livros, grupos e textos vivem em `features/library`, que também abriga
-a implementação de Work. Read depende desse local. Por outro lado,
-[server/auth](/Users/diogo/Development/logos/web/src/server/auth.ts) importa a
-política de retorno de login de `features/read/paths`. A sessão comum passou a
-depender de uma experiência específica. São indícios de fronteiras inadequadas,
-não motivos para apenas renomear diretórios.
-
-### 5.3 Estado e coordenação sobrepostos
-
-[LibraryShell](/Users/diogo/Development/logos/web/src/features/library/LibraryShell.tsx)
-coordena dados, cache local, seleção ativa e guarda de navegação.
-[useProjectEditor](/Users/diogo/Development/logos/web/src/features/library/useProjectEditor.ts)
-reúne carregamento, versão selecionada, edição, operações e proteção de saída.
-Read possui seus próprios carregamentos e preferências. Essas escolhas podem
-existir juntas, mas falta um contrato que separe recurso selecionado, estado
-remoto, rascunho e estado de apresentação.
-
-### 5.4 Cabeçalho compartilhado ainda não é navegação compartilhada
-
-O cabeçalho e seus controles já têm implementação comum. Porém o filtro do Read
-é conectado por um portal próprio da experiência, os controles do Work vêm de
-outro shell, e o switch resolve seu destino isoladamente. Essa composição não
-é errada por definição; é preciso justificar quem produz o contexto e as ações,
-quem cuida do ciclo de vida e quem apenas apresenta. Adicionar mais slots sem
-esse contrato continuaria acumulando exceções.
-
-### 5.5 URLs e preferências com políticas distintas
-
-O grupo do livro é representado por query em parte da navegação; textos resolvem
-seu grupo por identidade; a retomada do PWA guarda somente caminhos.
-[Política de PWA](/Users/diogo/Development/logos/web/src/components/pwa/navigation.ts)
-e [paths de Read](/Users/diogo/Development/logos/web/src/features/read/paths.ts)
-reconhecem rotas por regras próprias. A proposta deve decidir qual contexto é
-compartilhável pela URL e qual é apenas preferência local, antes de unificar
-construção, validação e retomada dos destinos.
-
-## 6. Critérios para uma arquitetura amigável a humanos e agentes
+## 5. Critérios para uma arquitetura amigável a humanos e agentes
 
 | Pergunta de manutenção | Responsabilidade que deve ser localizável |
 | --- | --- |
@@ -232,34 +170,3 @@ As fronteiras relevantes devem ser verificáveis por lint ou testes pequenos;
 comportamentos e acessibilidade importam mais que snapshots de marcação ou
 contagens de arquivos. Os testes não precisam reproduzir literalmente cada
 componente para que a arquitetura fique protegida.
-
-## 7. Próximas rodadas de planejamento
-
-### Rodada de navegação e estado
-
-Fechar a matriz biblioteca/livro/texto × Work/Read. A hipótese já discutida é
-preservar livro, grupo e texto na alternância. Ainda precisamos definir:
-
-- tratamento de rascunho não salvo e conteúdo mostrado no Read após a troca;
-- destino de criação sem texto salvo, inbox e recursos indisponíveis;
-- seleção de grupo, filtros e comportamento de Voltar;
-- o que URLs, retomada do PWA e preferências devem preservar.
-
-### Rodada de arquitetura concreta
-
-Comparar alternativas de URL e de fronteiras sem assumir uma reescrita. Entregar
-um mapa pequeno de responsabilidades, árvore proposta, sentido das importações,
-propriedade do estado e classificação do que será mantido, movido, consolidado
-ou removido. Avaliar gestão de estado remoto pelo problema que resolve, sem
-acrescentar dependência como requisito de organização.
-
-### Rodada de execução
-
-Definir uma sequência incremental, com critérios observáveis por etapa. Exemplos
-que a proposta deve cobrir: trocar de modo sem perder o livro/grupo/texto;
-cancelar saída sem perder rascunho nem alterar o modo visual; abrir uma URL direta
-no contexto correto; manter autorização; apresentar os mesmos controles comuns
-em ambos os modos e preservar as experiências visuais aprovadas.
-
-A autorização atual cobre o estudo e o planejamento. Implementação, alterações
-de dados, commit, push e deploy pertencem a pedidos próprios.

@@ -1,8 +1,8 @@
 "use client";
-import type { ReactNode } from "react";
-import Paper from "@mui/material/Paper";
-import CardHeader from "@mui/material/CardHeader";
 import Box from "@mui/material/Box";
+import CardHeader from "@mui/material/CardHeader";
+import Paper from "@mui/material/Paper";
+import type { ReactNode } from "react";
 export function DataSection({
   title,
   action,

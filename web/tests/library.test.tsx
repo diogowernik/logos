@@ -1,8 +1,12 @@
-import { group } from "./group-fixture";
-import { render } from "./render";
+import { WorkBook } from "@/components/books/WorkBook";
+import { Library } from "@/components/library/Library";
+import { OpenText } from "@/components/texts/OpenText";
+import { ReadText } from "@/components/texts/ReadText";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
+import { group } from "./group-fixture";
+import { render, TestWorkspace } from "./render";
 
 const mocks = vi.hoisted(() => ({
   request: vi.fn(),
@@ -12,14 +16,10 @@ vi.mock("next/navigation", () => ({
   useRouter: () => mocks.router,
   usePathname: () => "/",
 }));
-vi.mock("@/features/library/api", () => ({
+vi.mock("@/api/library", () => ({
   libraryRequest: mocks.request,
   errorMessage: (e: Error) => e.message,
 }));
-import { Library } from "@/features/library/Library";
-import { LibraryShell } from "@/features/library/LibraryShell";
-import { ProjectEditor } from "@/features/library/ProjectEditor";
-import { OpenText } from "@/features/library/OpenText";
 
 const project = {
   id: 1,
@@ -36,7 +36,8 @@ const project = {
 const text = {
   id: 2,
   project: 1,
-  group: 1,  title: "Ideia",
+  group: 1,
+  title: "Ideia",
   markdown: "Primeiro texto",
   compiled_markdown: "## Ideia\n\nPrimeiro texto",
   parent: null,
@@ -50,7 +51,7 @@ function defaults(path: string) {
       ? content
       : path === "projects"
         ? [project]
-        : (path === "texts/2/open" || path === "texts/2")
+        : path === "texts/2/open" || path === "texts/2"
           ? text
           : [],
   );
@@ -66,12 +67,14 @@ beforeEach(() => {
 it("creates a project with only its title and opens its overview", async () => {
   mocks.request.mockResolvedValue([]);
   render(
-    <LibraryShell>
+    <TestWorkspace>
       <Library />
-    </LibraryShell>,
+    </TestWorkspace>,
   );
   await screen.findByText("Seu próximo texto começa aqui");
-  expect(screen.getByRole("button", { name: "Mostrar painel de trabalho" })).toHaveAttribute("aria-expanded", "false");
+  expect(
+    screen.getByRole("button", { name: "Mostrar painel de trabalho" }),
+  ).toHaveAttribute("aria-expanded", "false");
   const user = userEvent.setup();
   await user.click(screen.getByText("Criar projeto", { selector: "button" }));
   await user.type(screen.getByLabelText("Título"), "Meu projeto");
@@ -83,7 +86,9 @@ it("creates a project with only its title and opens its overview", async () => {
     title: "Meu projeto",
     collection: null,
   });
-  expect(mocks.router.push).toHaveBeenCalledWith("/projects/meu-projeto");
+  expect(mocks.router.push).toHaveBeenCalledWith(
+    "/books/meu-projeto?mode=work",
+  );
   await waitFor(() =>
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
   );
@@ -99,9 +104,9 @@ it("searches projects and text content in a dialog and returns focus when closed
     return defaults(path);
   });
   render(
-    <LibraryShell>
+    <TestWorkspace>
       <Library />
-    </LibraryShell>,
+    </TestWorkspace>,
   );
   const user = userEvent.setup();
   const trigger = screen.getByRole("button", { name: "Buscar na biblioteca" });
@@ -123,10 +128,10 @@ it("searches projects and text content in a dialog and returns focus when closed
   });
   expect(
     within(projects).getByRole("link", { name: "Meu projeto" }),
-  ).toHaveAttribute("href", "/projects/meu-projeto");
+  ).toHaveAttribute("href", "/books/meu-projeto?mode=work");
   expect(within(texts).getByRole("link", { name: /Ideia/ })).toHaveAttribute(
     "href",
-    "/texts/2",
+    "/texts/2?mode=work",
   );
   expect(mocks.request).toHaveBeenCalledWith("texts?search=ideia");
   await user.keyboard("{Escape}");
@@ -150,9 +155,9 @@ it("keeps the newest search results when an earlier request finishes later", asy
     return defaults(path);
   });
   render(
-    <LibraryShell>
+    <TestWorkspace>
       <Library />
-    </LibraryShell>,
+    </TestWorkspace>,
   );
   const user = userEvent.setup();
   await user.click(
@@ -183,9 +188,9 @@ it("keeps the newest search results when an earlier request finishes later", asy
 it("opens the search dialog for the existing search entry point", async () => {
   mocks.request.mockImplementation(defaults);
   render(
-    <LibraryShell>
+    <TestWorkspace>
       <Library autofocus />
-    </LibraryShell>,
+    </TestWorkspace>,
   );
   expect(
     await screen.findByRole("dialog", { name: "Buscar na biblioteca" }),
@@ -195,9 +200,9 @@ it("opens the search dialog for the existing search entry point", async () => {
 it("saves Markdown without asking for author, language or publication status", async () => {
   mocks.request.mockImplementation(defaults);
   render(
-    <LibraryShell>
-      <ProjectEditor projectId="1" initialView="text" initialTextId={2} />
-    </LibraryShell>,
+    <TestWorkspace>
+      <WorkBook projectId="1" initialView="text" initialTextId={2} />
+    </TestWorkspace>,
   );
   const input = await screen.findByLabelText("Conteúdo Markdown");
   const user = userEvent.setup();
@@ -218,9 +223,9 @@ it("saves Markdown without asking for author, language or publication status", a
 it("keeps the draft on failure and toggles preview without losing edits", async () => {
   mocks.request.mockImplementation(defaults);
   render(
-    <LibraryShell>
-      <ProjectEditor projectId="1" initialView="text" initialTextId={2} />
-    </LibraryShell>,
+    <TestWorkspace>
+      <WorkBook projectId="1" initialView="text" initialTextId={2} />
+    </TestWorkspace>,
   );
   const input = await screen.findByLabelText("Conteúdo Markdown");
   const user = userEvent.setup();
@@ -245,8 +250,11 @@ it("keeps the draft on failure and toggles preview without losing edits", async 
 
 it("keeps identity accessible and copies the ordered Markdown from Texts", async () => {
   const user = userEvent.setup();
-  const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
-  const compilation = "## Ideia\n\nPrimeiro texto\n\n## Continuação\n\nSegundo texto\n";
+  const writeText = vi
+    .spyOn(navigator.clipboard, "writeText")
+    .mockResolvedValue(undefined);
+  const compilation =
+    "## Ideia\n\nPrimeiro texto\n\n## Continuação\n\nSegundo texto\n";
   mocks.request.mockImplementation((path: string) =>
     path.endsWith("markdown")
       ? Promise.resolve({
@@ -255,38 +263,44 @@ it("keeps identity accessible and copies the ordered Markdown from Texts", async
       : defaults(path),
   );
   render(
-    <LibraryShell>
-      <ProjectEditor projectId="1" />
-    </LibraryShell>,
+    <TestWorkspace>
+      <WorkBook projectId="1" />
+    </TestWorkspace>,
   );
-  await screen.findByRole("heading", {name: "Meu projeto"});
-  expect(screen.getByRole("button", {name: "Editar informações"})).toBeVisible();
-  expect(screen.queryByRole("button", {name: "Ler livro"})).not.toBeInTheDocument();
+  await screen.findByRole("heading", { name: "Meu projeto" });
+  expect(
+    screen.getByRole("button", { name: "Editar informações" }),
+  ).toBeVisible();
+  expect(
+    screen.queryByRole("button", { name: "Ler livro" }),
+  ).not.toBeInTheDocument();
   expect(screen.queryByLabelText("Conteúdo Markdown")).not.toBeInTheDocument();
-  expect(screen.getByRole("button", {name: "Reordenar Ideia"})).toBeVisible();
-  const texts = screen.getByRole("region", {name: "Textos"});
-  await user.click(within(texts).getByRole("button", { name: "Copiar todos os textos" }));
+  expect(screen.getByRole("button", { name: "Reordenar Ideia" })).toBeVisible();
+  const texts = screen.getByRole("region", { name: "Textos" });
+  await user.click(
+    within(texts).getByRole("button", { name: "Copiar todos os textos" }),
+  );
   await waitFor(() => expect(writeText).toHaveBeenCalledWith(compilation));
   expect(mocks.request).toHaveBeenCalledWith("groups/1/markdown");
-  expect(within(texts).getByRole("status")).toHaveTextContent("Markdown copiado");
+  expect(within(texts).getByRole("status")).toHaveTextContent(
+    "Markdown copiado",
+  );
   expect(mocks.router.push).not.toHaveBeenCalled();
 });
 
-it("reads the same compilation used for copying", async () => {
-  mocks.request.mockImplementation((path: string) =>
-    path.endsWith("markdown")
-      ? Promise.resolve({
-          markdown: "# Meu projeto\n\n## Ideia\n\nPrimeiro texto",
-        })
-      : defaults(path),
-  );
+it("reads the backend compilation through the shared text reader", async () => {
   render(
-    <LibraryShell>
-      <ProjectEditor projectId="1" initialView="book" />
-    </LibraryShell>,
+    <ReadText
+      project={project}
+      group={group}
+      texts={[text]}
+      text={{ ...text, compiled_markdown: text.compiled_markdown }}
+      userId={7}
+    />,
   );
-  expect(await screen.findByRole("heading", { name: "Ideia" })).toBeVisible();
-  expect(mocks.request).toHaveBeenCalledWith("groups/1/markdown");
+  const article = screen.getByRole("article");
+  expect(within(article).getByRole("heading", { name: "Ideia" })).toBeVisible();
+  expect(article).toHaveTextContent("Primeiro texto");
 });
 
 it("starts a loose draft without creating an empty text, then saves and opens it", async () => {
@@ -308,9 +322,9 @@ it("starts a loose draft without creating an empty text, then saves and opens it
     ),
   );
   render(
-    <LibraryShell>
+    <TestWorkspace>
       <OpenText />
-    </LibraryShell>,
+    </TestWorkspace>,
   );
   const input = await screen.findByLabelText("Conteúdo Markdown");
   expect(screen.queryByText("Caixa de entrada")).not.toBeInTheDocument();
@@ -327,7 +341,7 @@ it("starts a loose draft without creating an empty text, then saves and opens it
     title: "",
     markdown: "Ideia livre",
   });
-  expect(mocks.router.replace).toHaveBeenCalledWith("/texts/10");
+  expect(mocks.router.replace).toHaveBeenCalledWith("/texts/10?mode=work");
 });
 
 it("adds a recent loose text to a project through its menu", async () => {
@@ -336,9 +350,9 @@ it("adds a recent loose text to a project through its menu", async () => {
     path === "texts/recent" ? Promise.resolve([loose]) : defaults(path),
   );
   render(
-    <LibraryShell>
+    <TestWorkspace>
       <Library />
-    </LibraryShell>,
+    </TestWorkspace>,
   );
   const user = userEvent.setup();
   await user.click(await screen.findByLabelText("Opções de Ideia"));
@@ -359,23 +373,27 @@ it("adds a recent loose text to a project through its menu", async () => {
 it("opens the right panel empty in the library and removes the editor preview on route change", async () => {
   mocks.request.mockImplementation(defaults);
   const view = render(
-    <LibraryShell>
-      <ProjectEditor projectId="1" initialView="text" initialTextId={2} />
-    </LibraryShell>,
+    <TestWorkspace>
+      <WorkBook projectId="1" initialView="text" initialTextId={2} />
+    </TestWorkspace>,
   );
   expect(
     await screen.findByRole("article", { name: "Texto renderizado" }),
   ).toBeVisible();
   view.rerender(
-    <LibraryShell>
+    <TestWorkspace>
       <Library />
-    </LibraryShell>,
+    </TestWorkspace>,
   );
   expect(
     screen.queryByRole("article", { name: "Texto renderizado" }),
   ).not.toBeInTheDocument();
-  await userEvent.setup().click(screen.getByRole("button", { name: "Mostrar painel de trabalho" }));
-  expect(screen.getByRole("complementary", { name: "Painel de trabalho" })).toBeVisible();
+  await userEvent
+    .setup()
+    .click(screen.getByRole("button", { name: "Mostrar painel de trabalho" }));
+  expect(
+    screen.getByRole("complementary", { name: "Painel de trabalho" }),
+  ).toBeVisible();
   expect(
     screen.getByRole("button", { name: "Ocultar painel de trabalho" }),
   ).toHaveAttribute("aria-expanded", "true");
@@ -389,9 +407,9 @@ it("reorders primary chapters with the keyboard without saving editor content", 
       : defaults(path),
   );
   render(
-    <LibraryShell>
-      <ProjectEditor projectId="1" />
-    </LibraryShell>,
+    <TestWorkspace>
+      <WorkBook projectId="1" />
+    </TestWorkspace>,
   );
   const handle = await screen.findByRole("button", { name: "Reordenar Ideia" });
   handle.focus();

@@ -38,9 +38,15 @@ export const ModeSwitchTrack = styled(ButtonBase)(({ theme }) => ({
     height: "100%",
     textAlign: "center",
   },
-  '&[data-mode="work"] > span:first-of-type, &[data-mode="read"] > span:last-of-type': {
-    color: theme.palette.text.primary,
+  '&[data-mode="work"] > span:first-of-type, &[data-mode="read"] > span:last-of-type':
+    {
+      color: theme.palette.text.primary,
+    },
+  "&.Mui-focusVisible": {
+    outline: `2px solid ${theme.palette.primary.main}`,
+    outlineOffset: 3,
   },
-  "&.Mui-focusVisible": { outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: 3 },
-  "@media (prefers-reduced-motion: reduce)": { "&::before": { transition: "none" } },
+  "@media (prefers-reduced-motion: reduce)": {
+    "&::before": { transition: "none" },
+  },
 })) as typeof ButtonBase;

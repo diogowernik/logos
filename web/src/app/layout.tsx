@@ -1,9 +1,9 @@
+import "@/app/globals.css";
+import { AppProviders } from "@/components/app/AppProviders";
+import { appConfig } from "@/config/app";
+import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
-import { AppProviders } from "@/components/AppProviders";
-import { appConfig } from "@/config/app";
-import "./globals.css";
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 export const metadata: Metadata = {

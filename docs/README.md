@@ -9,11 +9,9 @@
 | [Deploy](deployment.md) | Produção, publicação seletiva e persistência de banco e mídia. |
 | [Pendências](roadmap.md) | Recursos ainda relevantes, sem compromisso de ordem. |
 
-A rodada de refatoração da web tem um
-[estudo de referências](planning/web-architecture-study.md). Ele apoia o
-planejamento e não define uma arquitetura já aprovada. A
-[proposta de refatoração](planning/web-refactor-proposal.md) reúne as decisões
-confirmadas e as alternativas ainda em discussão.
+O [estudo de referências](planning/web-architecture-study.md) compara os padrões
+de Holding, Clareia e KidsFinance. A organização vigente do Books e a política de
+navegação estão nos [contratos](technical.md#organização-da-web).
 
 Leia o documento correspondente à tarefa. Detalhes evidentes de implementação
 ficam no código. Documente o implementado somente quando a informação evitar

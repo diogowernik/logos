@@ -1,5 +1,5 @@
-import type { MetadataRoute } from "next";
 import { appConfig } from "@/config/app";
+import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -15,14 +15,33 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: appConfig.identity.header,
     prefer_related_applications: false,
     icons: [
-      { src: "/icons/pwa-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/icons/pwa-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/icons/pwa-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      {
+        src: "/icons/pwa-192.png",
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/icons/pwa-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/icons/pwa-maskable-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "maskable",
+      },
     ],
-    shortcuts: [{
-      name: "Biblioteca",
-      url: "/",
-      icons: [{ src: "/icons/pwa-192.png", sizes: "192x192", type: "image/png" }],
-    }],
+    shortcuts: [
+      {
+        name: "Biblioteca",
+        url: "/",
+        icons: [
+          { src: "/icons/pwa-192.png", sizes: "192x192", type: "image/png" },
+        ],
+      },
+    ],
   };
 }

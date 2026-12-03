@@ -11,6 +11,7 @@ from . import EpubImportError
 from .archive import read_package, resolve_path
 from .conversion import html_to_markdown
 from .inspection import documents
+from .svg import inline_svg_to_html
 
 
 def raster_image(resource):
@@ -44,6 +45,7 @@ def proposal(content):
     sections, images, warnings = [], {}, []
     for doc in docs:
         soup = BeautifulSoup(doc.html, "html.parser")
+        inline_svg_to_html(soup, doc.href, warnings)
         for tag in soup.find_all(id=True):
             tag["id"] = anchor(doc.href, tag["id"], namespace)
         for tag in soup.find_all("a", href=True):
@@ -69,10 +71,6 @@ def proposal(content):
                 images[path] = raster_image(resource)
             # A structured DOM reference is replaced by the persistence layer later.
             tag["src"] = "epub-resource:" + path
-        if soup.find("svg"):
-            raise EpubImportError(
-                "Há conteúdo SVG inline. Revise esta seção antes de extrair textos."
-            )
         if soup.find(attrs={"colspan": True}) or soup.find(attrs={"rowspan": True}):
             warnings.append({"code": "table_spans_flattened", "href": doc.href})
         sections.append(

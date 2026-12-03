@@ -1,35 +1,70 @@
+vi.mock("server-only", () => ({}));
+import BookPage from "@/app/(app)/books/[slug]/page";
+import LibraryPage from "@/app/(app)/page";
+import TextPage from "@/app/(app)/texts/[id]/page";
 import { beforeEach, expect, it, vi } from "vitest";
-import ReadPage from "@/app/(read)/read/page";
-import ReadBookPage from "@/app/(read)/read/books/[slug]/page";
-import ReadTextPage from "@/app/(read)/read/books/[slug]/texts/[id]/page";
 import { readContent, readProject, readTexts } from "./read-fixture";
-const mocks = vi.hoisted(() => ({ requireUser: vi.fn(), readLibrary: vi.fn(), readBook: vi.fn(), readBookMarkdown: vi.fn(), readText: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  requireUser: vi.fn(),
+  loadLibrary: vi.fn(),
+  loadBook: vi.fn(),
+  loadMarkdown: vi.fn(),
+  loadText: vi.fn(),
+}));
 vi.mock("@/server/auth", () => ({ requireUser: mocks.requireUser }));
-vi.mock("@/features/read/server", () => mocks);
-vi.mock("@/features/read/ReadLibrary", () => ({ ReadLibrary: () => null }));
-vi.mock("@/features/read/ReadBook", () => ({ ReadBook: () => null }));
-vi.mock("@/features/read/ReadText", () => ({ ReadText: () => null }));
+vi.mock("@/server/library", () => mocks);
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.requireUser.mockResolvedValue({ id: 7 });
-  mocks.readLibrary.mockResolvedValue({ projects: [readProject], collections: [] });
-  mocks.readBook.mockResolvedValue(readContent);
-  mocks.readBookMarkdown.mockResolvedValue("Compilado");
-  mocks.readText.mockResolvedValue({ ...readContent, text: readTexts[1] });
+  mocks.loadLibrary.mockResolvedValue({
+    projects: [readProject],
+    collections: [],
+  });
+  mocks.loadBook.mockResolvedValue(readContent);
+  mocks.loadMarkdown.mockResolvedValue({ markdown: "Compilado" });
+  mocks.loadText.mockResolvedValue({ ...readContent, text: readTexts[1] });
 });
-it("requires a session on every Read page before loading private content", async () => {
+it("guards every route before loading private content", async () => {
   mocks.requireUser.mockRejectedValue(new Error("login"));
-  await expect(ReadPage()).rejects.toThrow("login");
-  await expect(ReadBookPage({ params: Promise.resolve({ slug: "memorias" }), searchParams: Promise.resolve({}) })).rejects.toThrow("login");
-  await expect(ReadTextPage({ params: Promise.resolve({ slug: "memorias", id: "2" }) })).rejects.toThrow("login");
-  expect(mocks.readLibrary).not.toHaveBeenCalled();
-  expect(mocks.readBook).not.toHaveBeenCalled();
-  expect(mocks.readText).not.toHaveBeenCalled();
+  await expect(
+    LibraryPage({ searchParams: Promise.resolve({}) }),
+  ).rejects.toThrow("login");
+  await expect(
+    BookPage({
+      params: Promise.resolve({ slug: "memorias" }),
+      searchParams: Promise.resolve({}),
+    }),
+  ).rejects.toThrow("login");
+  await expect(
+    TextPage({
+      params: Promise.resolve({ id: "2" }),
+      searchParams: Promise.resolve({}),
+    }),
+  ).rejects.toThrow("login");
+  expect(mocks.loadLibrary).not.toHaveBeenCalled();
+  expect(mocks.loadBook).not.toHaveBeenCalled();
+  expect(mocks.loadText).not.toHaveBeenCalled();
 });
-it("passes account identity and reading content without serializing other text bodies", async () => {
-  const library = await ReadPage();
-  expect(library.props.userId).toBe(7);
-  const page = await ReadTextPage({ params: Promise.resolve({ slug: "memorias", id: "2" }) });
+it("defaults to Read and sends only the selected text body to its view", async () => {
+  const page = await TextPage({
+    params: Promise.resolve({ id: "2" }),
+    searchParams: Promise.resolve({}),
+  });
   expect(page.props.text).toEqual(readTexts[1]);
-  expect(page.props.texts.every((text: object) => !("markdown" in text))).toBe(true);
+  expect(page.props.texts.every((text: object) => !("markdown" in text))).toBe(
+    true,
+  );
+});
+it("uses the same resource for Work with its selected group", async () => {
+  const page = await BookPage({
+    params: Promise.resolve({ slug: "memorias" }),
+    searchParams: Promise.resolve({ mode: "work", group: "1" }),
+  });
+  expect(page.props.location).toEqual({
+    kind: "book",
+    mode: "work",
+    slug: "memorias",
+    group: 1,
+  });
+  expect(page.props.initialContent).toEqual(readContent);
 });

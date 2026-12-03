@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { WorkLayout } from "@/components/app/WorkLayout";
+import { useShell } from "@/context/WorkLayoutContext";
+import Button from "@mui/material/Button";
 import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { beforeEach, expect, it } from "vitest";
-import Button from "@mui/material/Button";
-import { AppShell, useShell } from "@/components/shell/AppShell";
 import { render } from "./render";
 let resize: (width: number) => void;
 beforeEach(() => {
@@ -57,7 +58,7 @@ function Editor() {
 }
 function Workspace() {
   return (
-    <AppShell
+    <WorkLayout
       header={<Controls />}
       left={
         <a href="/outro" onClick={(e) => e.preventDefault()}>
@@ -67,7 +68,7 @@ function Workspace() {
       right={null}
     >
       <Editor />
-    </AppShell>
+    </WorkLayout>
   );
 }
 it("restores both panel preferences after remounting the workspace", async () => {
@@ -75,22 +76,37 @@ it("restores both panel preferences after remounting the workspace", async () =>
   const first = render(<Workspace />);
   await user.click(screen.getByRole("button", { name: "Navegação" }));
   await user.click(screen.getByRole("button", { name: "Preview" }));
-  await waitFor(() => expect(JSON.parse(localStorage.getItem("logos.shell.panels")!)).toEqual({
-    left: false, right: { default: false },
-  }));
+  await waitFor(() =>
+    expect(JSON.parse(localStorage.getItem("logos.shell.panels")!)).toEqual({
+      left: false,
+      right: { default: false },
+    }),
+  );
   first.unmount();
   const second = render(<Workspace />);
   await waitFor(() => {
-    expect(screen.getByRole("button", { name: "Navegação" })).toHaveAttribute("aria-expanded", "false");
-    expect(screen.getByRole("button", { name: "Preview" })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("button", { name: "Navegação" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    expect(screen.getByRole("button", { name: "Preview" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
   });
   await user.click(screen.getByRole("button", { name: "Navegação" }));
   await user.click(screen.getByRole("button", { name: "Preview" }));
   second.unmount();
   render(<Workspace />);
   await waitFor(() => {
-    expect(screen.getByRole("button", { name: "Navegação" })).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("button", { name: "Preview" })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: "Navegação" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    expect(screen.getByRole("button", { name: "Preview" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
   });
 });
 it("keeps the same editor and draft while panels collapse and the viewport changes", async () => {

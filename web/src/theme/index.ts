@@ -1,6 +1,6 @@
+import { components } from "@/theme/components";
+import type { AppIdentity } from "@/theme/types";
 import { createTheme } from "@mui/material/styles";
-import { components } from "./components";
-import type { AppIdentity } from "./types";
 export function createAppTheme(identity: AppIdentity) {
   return createTheme({
     cssVariables: true,

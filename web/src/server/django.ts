@@ -1,14 +1,16 @@
-import "server-only";
 import { cookies } from "next/headers";
+import "server-only";
 
 export const AUTH_COOKIE = "logos_auth";
 const ONE_WEEK = 60 * 60 * 24 * 7;
 
 export class BackendError extends Error {
-  constructor() { super("Não foi possível conectar à API."); }
+  constructor() {
+    super("Não foi possível conectar à API.");
+  }
 }
 
-export type CurrentUser = { id: number; username: string };
+import type { CurrentUser } from "@/types/session";
 
 export function getDjangoBase(): string {
   const configured = process.env.DJANGO_API_URL?.replace(/\/$/, "");
@@ -21,7 +23,10 @@ export async function getAuthToken(): Promise<string | null> {
   return (await cookies()).get(AUTH_COOKIE)?.value ?? null;
 }
 
-export async function setAuthToken(value: string, maxAge = ONE_WEEK): Promise<void> {
+export async function setAuthToken(
+  value: string,
+  maxAge = ONE_WEEK,
+): Promise<void> {
   (await cookies()).set(AUTH_COOKIE, value, {
     httpOnly: true,
     maxAge,
@@ -35,7 +40,10 @@ export async function clearAuthToken(): Promise<void> {
   await setAuthToken("", 0);
 }
 
-export async function djangoFetch(path: string, init: RequestInit = {}): Promise<Response> {
+export async function djangoFetch(
+  path: string,
+  init: RequestInit = {},
+): Promise<Response> {
   try {
     return await fetch(`${getDjangoBase()}${path}`, {
       ...init,
@@ -63,10 +71,14 @@ export async function fetchCurrentUser(): Promise<CurrentUser | null> {
 }
 
 export function isSameOrigin(request: Request): boolean {
-  const supplied = request.headers.get("origin") ?? request.headers.get("referer");
+  const supplied =
+    request.headers.get("origin") ?? request.headers.get("referer");
   if (!supplied) return false;
-  const expected = process.env.APP_ORIGIN ??
-    (process.env.NODE_ENV !== "production" ? new URL(request.url).origin : null);
+  const expected =
+    process.env.APP_ORIGIN ??
+    (process.env.NODE_ENV !== "production"
+      ? new URL(request.url).origin
+      : null);
   if (!expected) return false;
   try {
     return new URL(supplied).origin === new URL(expected).origin;

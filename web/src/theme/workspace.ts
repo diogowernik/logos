@@ -1,15 +1,15 @@
 import Box from "@mui/material/Box";
+import Breadcrumbs from "@mui/material/Breadcrumbs";
 import Button from "@mui/material/Button";
 import ButtonBase from "@mui/material/ButtonBase";
-import Breadcrumbs from "@mui/material/Breadcrumbs";
-import CardHeader from "@mui/material/CardHeader";
 import CardActions from "@mui/material/CardActions";
+import CardHeader from "@mui/material/CardHeader";
 import Drawer from "@mui/material/Drawer";
 import InputBase from "@mui/material/InputBase";
 import Paper from "@mui/material/Paper";
-import Typography from "@mui/material/Typography";
 import Stack from "@mui/material/Stack";
 import { styled } from "@mui/material/styles";
+import Typography from "@mui/material/Typography";
 
 const workspaceText = { fontSize: "1rem", fontWeight: 400 };
 
@@ -105,16 +105,19 @@ export const EditorPaper = styled(Paper)(({ theme }) => ({
   minHeight: 0,
 })) as typeof Paper;
 export const EditorWorkspace = styled(Stack, {
-  shouldForwardProp: (prop) => !["editing", "bookWorkspace"].includes(String(prop)),
-})<{ editing: boolean; bookWorkspace?: boolean }>(({ editing, bookWorkspace }) => ({
-  width: "100%",
-  maxWidth: bookWorkspace ? 1160 : undefined,
-  marginInline: bookWorkspace ? "auto" : undefined,
-  containerType: bookWorkspace ? "inline-size" : undefined,
-  height: editing ? "100%" : undefined,
-  minHeight: 0,
-  "& > :not(.text-editor-paper)": { flexShrink: 0 },
-}));
+  shouldForwardProp: (prop) =>
+    !["editing", "bookWorkspace"].includes(String(prop)),
+})<{ editing: boolean; bookWorkspace?: boolean }>(
+  ({ editing, bookWorkspace }) => ({
+    width: "100%",
+    maxWidth: bookWorkspace ? 1160 : undefined,
+    marginInline: bookWorkspace ? "auto" : undefined,
+    containerType: bookWorkspace ? "inline-size" : undefined,
+    height: editing ? "100%" : undefined,
+    minHeight: 0,
+    "& > :not(.text-editor-paper)": { flexShrink: 0 },
+  }),
+);
 export const EditorHeader = styled(CardHeader)(({ theme }) => ({
   backgroundColor: theme.app.surfaces.reading,
   color: theme.palette.text.secondary,
@@ -182,11 +185,18 @@ export const PreviewDocument = styled(Box)(({ theme }) => ({
 })) as typeof Box;
 
 export const ReadingButton = styled(ButtonBase)(({ theme }) => ({
-  justifyContent: "flex-start", textAlign: "left", maxWidth: "100%",
-  font: "inherit", color: "inherit", overflowWrap: "anywhere",
+  justifyContent: "flex-start",
+  textAlign: "left",
+  maxWidth: "100%",
+  font: "inherit",
+  color: "inherit",
+  overflowWrap: "anywhere",
   borderRadius: theme.shape.borderRadius,
   "&:hover": { color: theme.palette.primary.main },
-  "&.Mui-focusVisible": { outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: 2 },
+  "&.Mui-focusVisible": {
+    outline: `2px solid ${theme.palette.primary.main}`,
+    outlineOffset: 2,
+  },
 }));
 
 export const SidebarRow = styled(Box, {

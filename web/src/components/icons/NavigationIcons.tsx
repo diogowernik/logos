@@ -65,7 +65,12 @@ export function LibraryIcon() {
 }
 
 export function ReadIcon() {
-  return <Icon><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Z"/><path d="M12 6v14"/></Icon>;
+  return (
+    <Icon>
+      <path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Z" />
+      <path d="M12 6v14" />
+    </Icon>
+  );
 }
 
 export function PlusIcon() {
@@ -77,11 +82,21 @@ export function PlusIcon() {
 }
 
 export function SettingsIcon() {
-  return <Icon><path d="m9 3-.5 3-2 1.2L3.8 6l-2 3.5L4 11v2l-2.2 1.5 2 3.5 2.7-1.2 2 1.2.5 3h6l.5-3 2-1.2 2.7 1.2 2-3.5L20 13v-2l2.2-1.5-2-3.5-2.7 1.2-2-1.2L15 3Z"/><circle cx="12" cy="12" r="3"/></Icon>;
+  return (
+    <Icon>
+      <path d="m9 3-.5 3-2 1.2L3.8 6l-2 3.5L4 11v2l-2.2 1.5 2 3.5 2.7-1.2 2 1.2.5 3h6l.5-3 2-1.2 2.7 1.2 2-3.5L20 13v-2l2.2-1.5-2-3.5-2.7 1.2-2-1.2L15 3Z" />
+      <circle cx="12" cy="12" r="3" />
+    </Icon>
+  );
 }
 
 export function CheckCircleIcon() {
-  return <Icon><circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="m7 12 3 3 7-7" stroke="white"/></Icon>;
+  return (
+    <Icon>
+      <circle cx="12" cy="12" r="10" fill="currentColor" stroke="none" />
+      <path d="m7 12 3 3 7-7" stroke="white" />
+    </Icon>
+  );
 }
 
 export function SearchIcon() {
@@ -127,7 +142,12 @@ export function CopyIcon() {
 }
 
 export function DuplicateIcon() {
-  return <Icon><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3M14 11v6M11 14h6"/></Icon>;
+  return (
+    <Icon>
+      <rect x="8" y="8" width="12" height="12" rx="2" />
+      <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3M14 11v6M11 14h6" />
+    </Icon>
+  );
 }
 
 export function SaveIcon() {
@@ -174,18 +194,39 @@ export function DeleteIcon() {
 }
 
 export function MoreVerticalIcon() {
-  return <Icon strokeWidth="2.5"><path d="M12 5v.01M12 12v.01M12 19v.01" /></Icon>;
+  return (
+    <Icon strokeWidth="2.5">
+      <path d="M12 5v.01M12 12v.01M12 19v.01" />
+    </Icon>
+  );
 }
 export function ExtractIcon() {
-  return <Icon><path d="M3 3h12v18H3zM7 7h4M7 11h3M13 12h9m-4-4 4 4-4 4" /></Icon>;
+  return (
+    <Icon>
+      <path d="M3 3h12v18H3zM7 7h4M7 11h3M13 12h9m-4-4 4 4-4 4" />
+    </Icon>
+  );
 }
 export function CleanIcon() {
-  return <Icon><path d="M13 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6M7 12h5M7 16h8M18 2l1.2 3.8L23 7l-3.8 1.2L18 12l-1.2-3.8L13 7l3.8-1.2Z" /></Icon>;
+  return (
+    <Icon>
+      <path d="M13 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6M7 12h5M7 16h8M18 2l1.2 3.8L23 7l-3.8 1.2L18 12l-1.2-3.8L13 7l3.8-1.2Z" />
+    </Icon>
+  );
 }
 export function RefreshIcon() {
-  return <Icon><path d="M20 7a8 8 0 1 0 1 8M20 3v5h-5" /></Icon>;
+  return (
+    <Icon>
+      <path d="M20 7a8 8 0 1 0 1 8M20 3v5h-5" />
+    </Icon>
+  );
 }
 
 export function LockIcon() {
-  return <Icon><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V6a4 4 0 0 1 8 0v4M12 14v3" /></Icon>;
+  return (
+    <Icon>
+      <rect x="4" y="10" width="16" height="11" rx="2" />
+      <path d="M8 10V6a4 4 0 0 1 8 0v4M12 14v3" />
+    </Icon>
+  );
 }

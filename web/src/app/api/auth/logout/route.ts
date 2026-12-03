@@ -1,4 +1,10 @@
-import { clearAuthToken, djangoFetch, getAuthToken, isSameOrigin, noStoreJson } from "@/server/django";
+import {
+  clearAuthToken,
+  djangoFetch,
+  getAuthToken,
+  isSameOrigin,
+  noStoreJson,
+} from "@/server/django";
 
 export async function POST(request: Request) {
   if (!isSameOrigin(request)) {

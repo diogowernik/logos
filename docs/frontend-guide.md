@@ -45,13 +45,13 @@ conteúdo. Essas regras não autorizam redefinir a aparência dos controles ao r
 | Identidade e cores do app | `config/app.ts` |
 | Tipografia, paleta e métricas gerais | `theme/index.ts` |
 | Defaults de controles, cards e diálogos | `theme/components.ts` |
-| Cabeçalho comum a Work e Read | `components/AppNavigationHeader.tsx`, `theme/header.ts` |
+| Cabeçalho comum a Work e Read | `components/app/AppHeader.tsx`, `theme/header.ts` |
 | Shell, editor e leitura | `theme/workspace.ts` |
 | Geometria dos recursos do livro | `theme/project.ts` |
 | Capas e busca da biblioteca | `theme/library.ts` |
 | Geometria e conteúdo de Read | `theme/read.ts` |
 | Upload e revisão de fontes | `theme/source-folder.ts`, `theme/epub-import.ts` |
-| Providers e SSR | `components/AppProviders.tsx`, `app/layout.tsx` |
+| Providers e SSR | `components/app/AppProviders.tsx`, `app/layout.tsx` |
 
 Arquivos por recurso complementam o padrão; não criam versões locais dos
 componentes comuns. Valores e breakpoints ficam no código, sem tabelas duplicadas.
@@ -67,7 +67,7 @@ componentes comuns. Valores e breakpoints ficam no código, sem tabelas duplicad
 - Falha ao atualizar a tela após importar não pode ser apresentada como falha
   de uma importação já concluída.
 
-`AppShell` reserva uma lateral com `right={null}`; omitir `right` remove o
+`WorkLayout` reserva uma lateral com `right={null}`; omitir `right` remove o
 controle. `useShell()` coordena contextos, abertura e `rightHost`. Leituras usam
 portal e são limpas ao sair. Biblioteca e painel do livro começam com a direita
 fechada; o editor conserva sua preferência de prévia. No mobile, o Drawer cuida
@@ -78,20 +78,20 @@ selecionado ocupa a leitura lateral; clicar para ler não implica entrar na edi�
 Para mudanças no shell, preserve rascunho, foco e navegação cancelada. A validação
 visual é feita pelo usuário com prints.
 
-O leitor de EPUB é compartilhado em `features/library/EpubReader.tsx`, com
+O leitor de EPUB é compartilhado em `components/texts/EpubReader.tsx`, com
 geometria em `theme/epub-reader.ts`. Carrega EPUB.js somente ao abrir o modal,
 busca o arquivo pelo proxy privado e preserva a formatação do livro. Scripts
 do EPUB ficam desabilitados; fechar cancela a busca e libera o leitor. O nome
 do arquivo continua sendo download; o ícone de livro abre a leitura.
 
-Read usa `features/read` e o layout próprio de `app/(read)/read`, sem depender
-do controlador de Work. Por escolha explícita do usuário, sua composição segue
+Read usa composições próprias em `components/library`, `components/books` e
+`components/texts`, nas mesmas rotas de recursos do Work. Não depende do editor. Por escolha explícita do usuário, sua composição segue
 a experiência leve do legado: superfície branca contínua, listas por título,
 favoritos e ações discretas. Esse escopo pertence ao Read; não altera o Work.
 Livros e textos usam linhas com borda discreta, títulos nas variantes existentes
 e ícones MUI padrão. A capa não ocupa a entrada da biblioteca nem do livro.
 
-Work e Read usam o mesmo `AppNavigationHeader`: azul escuro da identidade,
+Work e Read usam o mesmo `AppHeader`: azul escuro da identidade,
 logo com a mesma dimensão, Biblioteca à esquerda e switch, ações contextuais e
 menu à direita. Instalação e saída ficam no popover nos dois modos. A apresentação
 segue a largura da tela: abaixo de `sm`, navegação e ações mostram ícones com
@@ -106,7 +106,7 @@ leitura e os espaçamentos pertencem à composição em `theme/read.ts`; control
 continuam herdando os defaults do tema, com a variante textual do MUI para ações
 secundárias. A validação visual continua sendo feita pelo usuário com prints.
 
-O switch compartilhado Work / Read em `components/WorkReadSwitch.tsx` segue a
+O switch compartilhado Work / Read em `components/app/WorkReadSwitch.tsx` segue a
 referência explícita do usuário: trilho claro arredondado e indicador branco deslizante,
 com sombra discreta e peso normal nos rótulos. O controle é um único switch
 acessível, acionável por clique, Enter ou Espaço. Seu padrão fica em `theme/mode-switch.ts`, restrito ao seletor

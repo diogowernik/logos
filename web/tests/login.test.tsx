@@ -1,11 +1,11 @@
-import { render } from "./render";
+import { LoginForm } from "@/components/app/LoginForm";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
+import { render } from "./render";
 
 const router = vi.hoisted(() => ({ replace: vi.fn(), refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
-import { LoginForm } from "@/components/LoginForm";
 
 beforeEach(() => {
   router.replace.mockReset();
@@ -53,7 +53,10 @@ it("keeps the form available and displays a recoverable login error", async () =
 });
 
 it("returns to the PWA entry after a successful login", async () => {
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ ok: true })));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue(Response.json({ ok: true })),
+  );
   render(<LoginForm destination="/pwa" />);
   const user = userEvent.setup();
   await user.type(screen.getByLabelText(/Usuário/), "example");

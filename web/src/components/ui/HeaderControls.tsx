@@ -1,9 +1,9 @@
 "use client";
-import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
 import { styled } from "@mui/material/styles";
+import type { ReactNode } from "react";
 export const HeaderTitleControls = styled(Box)(({ theme }) => ({
   display: "flex",
   alignItems: "center",

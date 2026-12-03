@@ -1,9 +1,6 @@
 import type { AppIdentity } from "@/theme/types";
 export const appConfig = {
-  name: "Logos",
-  navigation: [
-    { label: "Biblioteca", href: "/", activePaths: ["/projects", "/texts"] },
-  ],
+  name: "books",
   identity: {
     primary: { main: "#2854a1", dark: "#1c3b71", light: "#5376b4" },
     header: "#2854a1",

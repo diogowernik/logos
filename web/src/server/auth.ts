@@ -1,8 +1,8 @@
-import "server-only";
-import { cache } from "react";
+import { loginDestination } from "@/navigation/location";
+import { fetchCurrentUser } from "@/server/django";
 import { redirect } from "next/navigation";
-import { fetchCurrentUser } from "./django";
-import { loginDestination } from "@/features/read/paths";
+import { cache } from "react";
+import "server-only";
 
 export const currentUser = cache(fetchCurrentUser);
 
@@ -10,7 +10,9 @@ export async function requireUser(destination?: string) {
   const user = await currentUser();
   if (!user) {
     const target = loginDestination(destination);
-    redirect(target === "/" ? "/login" : `/login?next=${target}`);
+    redirect(
+      target === "/" ? "/login" : `/login?next=${encodeURIComponent(target)}`,
+    );
   }
   return user;
 }
